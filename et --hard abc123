@@ -1,0 +1,48 @@
+[33mcff7ca6[m[33m ([m[1;36mHEAD -> [m[1;32mdressage_matrice_competence[m[33m)[m HEAD@{0}: reset: moving to HEAD~1
+[33m7caca21[m[33m ([m[1;31morigin/dressage_matrice_competence[m[33m, [m[1;31morigin/develop[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mdevelop[m[33m)[m HEAD@{1}: checkout: moving from develop to dressage_matrice_competence
+[33m7caca21[m[33m ([m[1;31morigin/dressage_matrice_competence[m[33m, [m[1;31morigin/develop[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mdevelop[m[33m)[m HEAD@{2}: checkout: moving from dressage_matrice_competence to develop
+[33m7caca21[m[33m ([m[1;31morigin/dressage_matrice_competence[m[33m, [m[1;31morigin/develop[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mdevelop[m[33m)[m HEAD@{3}: checkout: moving from develop to dressage_matrice_competence
+[33m7caca21[m[33m ([m[1;31morigin/dressage_matrice_competence[m[33m, [m[1;31morigin/develop[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mdevelop[m[33m)[m HEAD@{4}: checkout: moving from dressage_matrice_competence to develop
+[33m7caca21[m[33m ([m[1;31morigin/dressage_matrice_competence[m[33m, [m[1;31morigin/develop[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mdevelop[m[33m)[m HEAD@{5}: checkout: moving from develop to dressage_matrice_competence
+[33m7caca21[m[33m ([m[1;31morigin/dressage_matrice_competence[m[33m, [m[1;31morigin/develop[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mdevelop[m[33m)[m HEAD@{6}: checkout: moving from dressage_matrice_competence to develop
+[33m7caca21[m[33m ([m[1;31morigin/dressage_matrice_competence[m[33m, [m[1;31morigin/develop[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mdevelop[m[33m)[m HEAD@{7}: merge develop: Fast-forward
+[33m6d185fe[m HEAD@{8}: checkout: moving from develop to dressage_matrice_competence
+[33m7caca21[m[33m ([m[1;31morigin/dressage_matrice_competence[m[33m, [m[1;31morigin/develop[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mdevelop[m[33m)[m HEAD@{9}: pull: Fast-forward
+[33mbbc9f31[m HEAD@{10}: checkout: moving from dressage_matrice_competence to develop
+[33m6d185fe[m HEAD@{11}: commit: creation de user projection pour charger des données legeres, amélioration des modeles MachineSkill et RoleSkill pour prendre en compte les skillLevel, et amélioration des methodes update user et update roles pour mieux gerer les associations skills
+[33m6e0de87[m HEAD@{12}: commit: dressage du matrice entre user et skill
+[33m51e3e08[m[33m ([m[1;31morigin/skill_association[m[33m, [m[1;32mskill_association[m[33m)[m HEAD@{13}: checkout: moving from skill_association to dressage_matrice_competence
+[33m51e3e08[m[33m ([m[1;31morigin/skill_association[m[33m, [m[1;32mskill_association[m[33m)[m HEAD@{14}: checkout: moving from gestion_matrice_competence to skill_association
+[33mac5e1b3[m[33m ([m[1;31morigin/gestion_matrice_competence[m[33m, [m[1;32mgestion_matrice_competence[m[33m)[m HEAD@{15}: checkout: moving from skill_association to gestion_matrice_competence
+[33m51e3e08[m[33m ([m[1;31morigin/skill_association[m[33m, [m[1;32mskill_association[m[33m)[m HEAD@{16}: commit: Lies un utilisateur, un role, une machine avec des skills, mais amélioration les createUser et createRole pour pouvoir liés ou pas directement un utilisateur ou un role avec des skill à la création. Mais aussi nous avons des projections pour obtimiser le chargement des données
+[33mac5e1b3[m[33m ([m[1;31morigin/gestion_matrice_competence[m[33m, [m[1;32mgestion_matrice_competence[m[33m)[m HEAD@{17}: checkout: moving from gestion_matrice_competence to skill_association
+[33mac5e1b3[m[33m ([m[1;31morigin/gestion_matrice_competence[m[33m, [m[1;32mgestion_matrice_competence[m[33m)[m HEAD@{18}: commit: CRUD SKILL, CRUD SKILL_CATEGORY et la creation des tests unitaires
+[33ma8e4877[m HEAD@{19}: rebase (finish): returning to refs/heads/gestion_matrice_competence
+[33ma8e4877[m HEAD@{20}: rebase (pick): CRUD SKILL and SKILLCATEGORY
+[33mbbc9f31[m HEAD@{21}: rebase (start): checkout develop
+[33mec064b7[m HEAD@{22}: checkout: moving from develop to gestion_matrice_competence
+[33mbbc9f31[m HEAD@{23}: pull: Fast-forward
+[33mfd308d3[m HEAD@{24}: checkout: moving from gestion_matrice_competence to develop
+[33mec064b7[m HEAD@{25}: commit: CRUD SKILL and SKILLCATEGORY
+[33mfd308d3[m HEAD@{26}: checkout: moving from gestion_competence_matriciellle to gestion_matrice_competence
+[33mb64d252[m[33m ([m[1;32mgestion_competence_matriciellle[m[33m)[m HEAD@{27}: commit (amend): ajout MachineSkillEntiy
+[33m8097812[m[33m ([m[1;31morigin/gestion_competence_matriciellle[m[33m)[m HEAD@{28}: checkout: moving from gestion_matrice_competence to gestion_competence_matriciellle
+[33mfd308d3[m HEAD@{29}: checkout: moving from develop to gestion_matrice_competence
+[33mfd308d3[m HEAD@{30}: checkout: moving from develop to develop
+[33mfd308d3[m HEAD@{31}: branch: Reset to origin/develop
+[33mfd308d3[m HEAD@{32}: checkout: moving from gestion_competence_matriciellle to develop
+[33m8097812[m[33m ([m[1;31morigin/gestion_competence_matriciellle[m[33m)[m HEAD@{33}: checkout: moving from user_role to gestion_competence_matriciellle
+[33m3b556a8[m[33m ([m[1;31morigin/user_role[m[33m, [m[1;32muser_role[m[33m)[m HEAD@{34}: checkout: moving from develop to user_role
+[33mfd308d3[m HEAD@{35}: checkout: moving from gestion_competence_matriciellle to develop
+[33m8097812[m[33m ([m[1;31morigin/gestion_competence_matriciellle[m[33m)[m HEAD@{36}: checkout: moving from develop to gestion_competence_matriciellle
+[33mfd308d3[m HEAD@{37}: checkout: moving from gestion_competence_matriciellle to develop
+[33m8097812[m[33m ([m[1;31morigin/gestion_competence_matriciellle[m[33m)[m HEAD@{38}: commit: ajout crud SkillCategory et Skill
+[33mfbf9c17[m HEAD@{39}: commit: save changing
+[33m3b556a8[m[33m ([m[1;31morigin/user_role[m[33m, [m[1;32muser_role[m[33m)[m HEAD@{40}: checkout: moving from develop to gestion_competence_matriciellle
+[33mfd308d3[m HEAD@{41}: checkout: moving from gestion_competence_matriciellle to develop
+[33m3b556a8[m[33m ([m[1;31morigin/user_role[m[33m, [m[1;32muser_role[m[33m)[m HEAD@{42}: reset: moving to HEAD
+[33m3b556a8[m[33m ([m[1;31morigin/user_role[m[33m, [m[1;32muser_role[m[33m)[m HEAD@{43}: checkout: moving from user_role to gestion_competence_matriciellle
+[33m3b556a8[m[33m ([m[1;31morigin/user_role[m[33m, [m[1;32muser_role[m[33m)[m HEAD@{44}: commit: CRUD user et CRUD role
+[33mfd308d3[m HEAD@{45}: checkout: moving from develop to user_role
+[33mfd308d3[m HEAD@{46}: pull: Fast-forward
+[33m556fd3e[m[33m ([m[1;31morigin/main[m[33m)[m HEAD@{47}: clone: from https://github.com/faal-tech/user-manager.git

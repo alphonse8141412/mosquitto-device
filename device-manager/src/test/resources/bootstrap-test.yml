@@ -1,0 +1,36 @@
+spring:
+ cloud:
+  config:
+   enabled: false
+   discovery:
+    enabled: false
+ jpa:
+  database-platform: org.hibernate.dialect.H2Dialect
+  properties:
+   hibernate:
+    show_sql: false
+  hibernate:
+   ddl-auto: create
+   naming:
+    physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+ liquibase:
+  enabled: false
+ # Embedded ActiveMQ Configuration Example
+ activemq:
+  broker-url: vm://localhost
+  in-memory: true
+
+jdbc:
+ driverClassName: org.h2.Driver
+ url: jdbc:h2:mem:myDb;DB_CLOSE_DELAY=-1
+ user: test
+ pass: test
+
+project:
+ name: device-manager
+
+management:
+  metrics:
+    export:
+      statsd:
+        enabled: false

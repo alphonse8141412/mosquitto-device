@@ -1,0 +1,1 @@
+[Nexus Snapshot] (https://kazan.atosworldline.com/nexus/content/repositories/snapshots/com/worldline/tapandgo/user-model) et [Nexus Release] (https://kazan.atosworldline.com/nexus/content/repositories/releases/com/worldline/tapandgo/user-model)

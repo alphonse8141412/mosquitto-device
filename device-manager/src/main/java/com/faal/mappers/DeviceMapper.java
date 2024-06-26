@@ -1,0 +1,23 @@
+package com.faal.mappers;
+
+import com.faal.entities.BrokerEntity;
+import com.faal.entities.DeviceEntity;
+import com.faal.entities.MemoryAddressEntity;
+import com.faal.model.BrokerDto;
+import com.faal.model.DeviceDto;
+import com.faal.model.MemoryAddressDto;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+
+/**
+ * Mapper for the entity {@link DeviceEntity} and its DTO {@link DeviceDto}.
+ */
+@Mapper(componentModel = "spring", uses = {})
+public interface DeviceMapper extends EntityMapper<DeviceDto, DeviceEntity> {
+
+    @Mapping(target = "device", source = "device", ignore = true)
+    MemoryAddressDto memoryAddressEntityToMemoryAddressDto(MemoryAddressEntity memoryAddressEntity);
+
+    @Mapping(target = "topics", source = "topics", ignore = true)
+    BrokerDto brokerEntityToBrokerDto(BrokerEntity brokerEntity);
+}

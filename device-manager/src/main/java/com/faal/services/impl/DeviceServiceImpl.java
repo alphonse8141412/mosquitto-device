@@ -1,0 +1,103 @@
+package com.faal.services.impl;
+
+import com.faal.entities.DeviceEntity;
+import com.faal.enumerate.DeviceStatus;
+import com.faal.mappers.DeviceMapper;
+import com.faal.model.AggregationAutoComplete;
+import com.faal.model.DeviceDto;
+import com.faal.repositories.DeviceRepository;
+import com.faal.services.DeviceService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * Service Implementation for managing {@link DeviceEntity}.
+ */
+@Service
+@Transactional
+@RequiredArgsConstructor
+@Slf4j
+public class DeviceServiceImpl implements DeviceService {
+
+
+    private final DeviceRepository deviceRepository;
+
+    private final DeviceMapper deviceMapper;
+
+    @Override
+    public DeviceDto save(DeviceDto deviceDTO) {
+        log.info("Request to save Device : {}", deviceDTO);
+
+        if (StringUtils.isEmpty(deviceDTO.getCode())){
+            deviceDTO.setCode(""+Calendar.getInstance().getTimeInMillis());
+        }
+
+        final DeviceEntity device = deviceMapper.toEntity(deviceDTO);
+        device.setStatus(DeviceStatus.ACTIVATED);
+        deviceRepository.save(device);
+
+        return deviceMapper.toDto(device);
+    }
+
+    @Override
+    public Optional<DeviceDto> partialUpdate(DeviceDto deviceDTO) {
+        log.info("Request to partially update Device : {}", deviceDTO);
+
+        return deviceRepository
+            .findById(deviceDTO.getId())
+            .map(existingDevice -> {
+                deviceMapper.partialUpdate(existingDevice, deviceDTO);
+                return existingDevice;
+            })
+            .map(deviceRepository::save)
+            .map(deviceMapper::toDto);
+    }
+
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<DeviceDto> findAll(Pageable pageable) {
+        log.info("Request to get all devices");
+        return deviceRepository.findAll(pageable).map(deviceMapper::toDto);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<DeviceDto> findOne(Long id) {
+        log.info("Request to get DeviceDto : {}", id);
+        return deviceRepository.findById(id).map(deviceMapper::toDto);
+    }
+
+    @Override
+    public void delete(Long id) {
+        log.info("Request to delete Device : {}", id);
+        deviceRepository.deleteById(id);
+    }
+
+    @Override
+    public Long count() {
+        return deviceRepository.count();
+    }
+
+    @Override
+    public List<AggregationAutoComplete> readDevicesAutocomplete() {
+        return findAll(Pageable.ofSize(Integer.MAX_VALUE)).map(deviceMapper::toAggregationAutoComplete).getContent();
+    }
+
+    @Override
+    public Page<DeviceDto> readDevicesByFilters(String name, String code, LocalDateTime creationDateStart, LocalDateTime creationDateEnd, LocalDateTime lastUpdateStart, LocalDateTime lastUpdateEnd, String ipAddress, String serialAddress, String model, String producer, DeviceStatus status, String location, List<Long> memoryAddress, List<Long> topics, String deviceType, Pageable pageable) {
+        return deviceRepository.readDevicesByFilters(name, code, creationDateStart, creationDateEnd, lastUpdateStart, lastUpdateEnd, ipAddress, serialAddress, model, producer, status, location, memoryAddress, topics, deviceType, pageable).map(deviceMapper::toDto);
+    }
+
+}

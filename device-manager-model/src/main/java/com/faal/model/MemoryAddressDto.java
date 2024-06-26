@@ -1,0 +1,34 @@
+package com.faal.model;
+
+import io.swagger.annotations.ApiModelProperty;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+/**
+ *
+ * @author ibrahima.fall
+ */
+@Builder
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+public class MemoryAddressDto {
+
+    @ApiModelProperty(accessMode = ApiModelProperty.AccessMode.READ_ONLY, hidden = true)
+    private Long id;
+    private LocalDateTime creationDate;
+    private LocalDateTime lastUpdate;
+    private String name;
+    private String address;
+    private String description;
+    private DeviceDto device;
+    private List<MemoryValueDto> memoryValues;
+}

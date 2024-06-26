@@ -1,0 +1,12 @@
+package com.faal.repositories;
+
+import com.faal.entities.TopicEntity;
+import com.faal.repositories.custom.TopicRepositoryCustom;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.querydsl.QuerydslPredicateExecutor;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public interface TopicRepository extends JpaRepository<TopicEntity, Long>, QuerydslPredicateExecutor<TopicEntity>, TopicRepositoryCustom {
+
+}

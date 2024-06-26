@@ -1,0 +1,99 @@
+package com.faal.services.impl;
+
+import com.faal.entities.BrokerEntity;
+import com.faal.mappers.BrokerMapper;
+import com.faal.model.AggregationAutoComplete;
+import com.faal.model.BrokerDto;
+import com.faal.repositories.BrokerRepository;
+import com.faal.services.BrokerService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * Service Implementation for managing {@link BrokerEntity}.
+ */
+@Service
+@Transactional
+@RequiredArgsConstructor
+@Slf4j
+public class BrokerServiceImpl implements BrokerService {
+
+
+    private final BrokerRepository brokerRepository;
+
+    private final BrokerMapper brokerMapper;
+
+    @Override
+    public BrokerDto save(BrokerDto brokerDTO) {
+        log.info("Request to save Broker : {}", brokerDTO);
+
+        final BrokerEntity broker = brokerMapper.toEntity(brokerDTO);
+
+        if (!broker.getTopics().isEmpty()){
+            broker.getTopics().forEach(topicEntity -> topicEntity.setBroker(broker));
+        }
+
+        brokerRepository.save(broker);
+
+        return brokerMapper.toDto(broker);
+    }
+
+    @Override
+    public Optional<BrokerDto> partialUpdate(BrokerDto brokerDTO) {
+        log.info("Request to partially update Broker : {}", brokerDTO);
+
+        return brokerRepository
+            .findById(brokerDTO.getId())
+            .map(existingBroker -> {
+                brokerMapper.partialUpdate(existingBroker, brokerDTO);
+                return existingBroker;
+            })
+            .map(brokerRepository::save)
+            .map(brokerMapper::toDto);
+    }
+
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<BrokerDto> findAll(Pageable pageable) {
+        log.info("Request to get all brokers");
+        return brokerRepository.findAll(pageable).map(brokerMapper::toDto);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<BrokerDto> findOne(Long id) {
+        log.info("Request to get BrokerDto : {}", id);
+        return brokerRepository.findById(id).map(brokerMapper::toDto);
+    }
+
+    @Override
+    public void delete(Long id) {
+        log.info("Request to delete Broker : {}", id);
+        brokerRepository.deleteById(id);
+    }
+
+    @Override
+    public Long count() {
+        return brokerRepository.count();
+    }
+
+    @Override
+    public List<AggregationAutoComplete> readBrokersAutocomplete() {
+        return findAll(Pageable.ofSize(Integer.MAX_VALUE)).map(brokerMapper::toAggregationAutoComplete).getContent();
+    }
+
+    @Override
+    public Page<BrokerDto> readBrokersByFilters(String name, String code, LocalDateTime creationDateStart, LocalDateTime creationDateEnd, LocalDateTime lastUpdateStart, LocalDateTime lastUpdateEnd, List<Long> topics, Pageable pageable) {
+        return brokerRepository.readBrokersByFilters(name, code, creationDateStart, creationDateEnd, lastUpdateStart, lastUpdateEnd, topics, pageable).map(brokerMapper::toDto);
+    }
+
+}

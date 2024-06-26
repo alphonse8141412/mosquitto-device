@@ -1,0 +1,77 @@
+jdbc:
+  dbname: ${project-prefix}DEVICE_MANAGER
+  hostname: localhost
+  port: 5432
+module:
+  name: device-manager
+
+spring:
+  jackson:
+    date-format: yyyy-MM-dd'T'HH:mm:ss.SSSXX
+    sleuth:
+      messaging:
+        jms:
+          enabled: false
+
+      # configuration for Postgre database
+  datasource:
+    username: f40gda
+    password: f40gda
+    driver-class-name: org.postgresql.Driver
+    testWhileIdle: true
+    validationQuery: SELECT 1
+    # configuration for Spring Boot 2 which use Hikari implementation
+    hikari:
+      maximumPoolSize: 3
+      connectionTimeout: 10000
+    # configuration for Spring Boot 1.5 for Dijon which use tomcat implementation
+    tomcat:
+      maxActive: 5
+      maxIdle: 10
+      minIdle: 2
+      initialSize: 2
+    url: jdbc:postgresql://${jdbc.hostname}:${jdbc.port}/${jdbc.dbname}
+  jpa:
+    show-sql: false
+    hibernate:
+      naming:
+        physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        jdbc:
+          lob:
+            non_contextual_creation: true
+  liquibase:
+    change-log: classpath:db.changelog-master.xml
+    enabled: true
+  jms:
+    cache:
+      enabled: true
+      consumers: true
+      producers: true
+      session-cache-size: 10
+    pub-sub-domain: false
+
+project-prefix: F40GDA_
+
+server:
+  tomcat:
+    accesslog:
+      enabled: true
+      pattern: "%h %l %u %t %r %s %b %D -- %{X-Trace-Id}o"
+      prefix: ${project.name}.access_log
+  port: 8016
+management:
+  metrics:
+    export:
+      statsd:
+        enabled: false
+        flavor: telegraf
+    tags:
+      pod: ${hostname}
+      service: ${spring.application.name}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
