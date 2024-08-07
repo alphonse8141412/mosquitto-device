@@ -38,10 +38,14 @@ public class MemoryValueEntity {
     @Column(name = "memory_value_id", unique = true, nullable = false)
     @GeneratedValue(strategy = GenerationType.TABLE, generator = "memoryValueGen")
     private Long id;
-    @CreatedDate
+    @LastModifiedDate
     @Temporal(TemporalType.TIMESTAMP)
     @Column(name = "last_update", insertable = true, updatable = false)
     private LocalDateTime lastUpdate;
+    @CreatedDate
+    @Temporal(TemporalType.TIMESTAMP)
+    @Column(name = "creation_date", insertable = true, updatable = false)
+    private LocalDateTime creationDate;
     @Column(name = "value")
     private Double value;
     @ManyToOne

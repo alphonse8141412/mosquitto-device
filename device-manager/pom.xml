@@ -21,8 +21,9 @@
         <resteasy.client.version>3.0.14.Final</resteasy.client.version>
         <resteasy.jackson.version>3.0.14.Final</resteasy.jackson.version>
         <springdoc.version>2.4.0</springdoc.version>
+        <eclipse.paho.version>6.3.1</eclipse.paho.version>
+        <eclipse.paho.mqttv5.version>1.2.5</eclipse.paho.mqttv5.version>
     </properties>
-
 
     <dependencies>
         <dependency>
@@ -179,6 +180,17 @@
             <classifier>jakarta</classifier>
             <scope>provided</scope>
             <version>5.0.0</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.integration</groupId>
+            <artifactId>spring-integration-mqtt</artifactId>
+            <version>${eclipse.paho.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.eclipse.paho</groupId>
+            <artifactId>org.eclipse.paho.mqttv5.client</artifactId>
+            <version>${eclipse.paho.mqttv5.version}</version>
         </dependency>
 
     </dependencies>

@@ -211,7 +211,7 @@ public class MemoryValueController {
                                                       Pageable pageable) {
 
         /* Getting deviceList */
-        return memoryValueService.readMemoryValueByFilters(valueStart, valueEnd, lastUpdateStart, lastUpdateEnd, memoryAddressId, deviceId, pageable);
+        return memoryValueService.readMemoryValueByFilters(valueStart, valueEnd, creationDateStart, creationDateEnd, lastUpdateStart, lastUpdateEnd, memoryAddressId, deviceId, pageable);
 
     }
 }

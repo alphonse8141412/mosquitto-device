@@ -23,6 +23,9 @@
             <column name="name" type="varchar(255)">
                 <constraints nullable="false" unique="true"/>
             </column>
+            <column name="code" type="varchar(255)">
+                <constraints nullable="false" unique="true"/>
+            </column>
             <column name="description" type="varchar(255)">
                 <constraints nullable="true" unique="false"/>
             </column>
@@ -33,5 +36,12 @@
                 <constraints nullable="false" unique="false"/>
             </column>
         </createTable>
+    </changeSet>
+    <changeSet id="202407041637" author="ibrahima.fall">
+        <addColumn tableName="memory_address">
+            <column name="auto_save" type="boolean" defaultValue="0">
+                <constraints nullable="false" unique="false"/>
+            </column>
+        </addColumn>
     </changeSet>
 </databaseChangeLog>

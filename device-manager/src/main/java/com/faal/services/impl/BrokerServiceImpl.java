@@ -1,6 +1,7 @@
 package com.faal.services.impl;
 
 import com.faal.entities.BrokerEntity;
+import com.faal.entities.DeviceEntity;
 import com.faal.mappers.BrokerMapper;
 import com.faal.model.AggregationAutoComplete;
 import com.faal.model.BrokerDto;
@@ -18,7 +19,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Service Implementation for managing {@link BrokerEntity}.
+ * Service Implementation for managing {@link DeviceEntity}.
  */
 @Service
 @Transactional
@@ -60,7 +61,6 @@ public class BrokerServiceImpl implements BrokerService {
             .map(brokerMapper::toDto);
     }
 
-
     @Override
     @Transactional(readOnly = true)
     public Page<BrokerDto> findAll(Pageable pageable) {
@@ -92,8 +92,12 @@ public class BrokerServiceImpl implements BrokerService {
     }
 
     @Override
-    public Page<BrokerDto> readBrokersByFilters(String name, String code, LocalDateTime creationDateStart, LocalDateTime creationDateEnd, LocalDateTime lastUpdateStart, LocalDateTime lastUpdateEnd, List<Long> topics, Pageable pageable) {
+    public Page<BrokerDto> readBrokersByFilters(String name, String code, LocalDateTime creationDateStart, LocalDateTime creationDateEnd, LocalDateTime lastUpdateStart, LocalDateTime lastUpdateEnd, List<String> topics, Pageable pageable) {
         return brokerRepository.readBrokersByFilters(name, code, creationDateStart, creationDateEnd, lastUpdateStart, lastUpdateEnd, topics, pageable).map(brokerMapper::toDto);
     }
 
+    @Override
+    public List<BrokerDto> getAll(){
+        return findAll(Pageable.ofSize(Integer.MAX_VALUE)).getContent();
+    }
 }

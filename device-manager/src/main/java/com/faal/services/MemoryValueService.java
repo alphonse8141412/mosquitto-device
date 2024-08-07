@@ -55,5 +55,5 @@ public interface MemoryValueService {
 
     List<AggregationAutoComplete> readMemoryValuesAutocomplete();
 
-    Page<MemoryValueDto> readMemoryValueByFilters(Double valueStart, Double valueEnd, LocalDateTime lastUpdateStart, LocalDateTime lastUpdateEnd, Long memoryAddressId, Long deviceId, Pageable pageable);
+    Page<MemoryValueDto> readMemoryValueByFilters(Double valueStart, Double valueEnd, LocalDateTime creationUpdateStart, LocalDateTime creationUpdateEnd, LocalDateTime lastUpdateStart, LocalDateTime lastUpdateEnd, Long memoryAddressId, Long deviceId, Pageable pageable);
 }

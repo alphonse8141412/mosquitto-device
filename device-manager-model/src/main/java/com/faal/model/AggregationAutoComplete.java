@@ -1,5 +1,6 @@
 package com.faal.model;
 
+import com.faal.enumerate.Status;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
@@ -17,4 +18,6 @@ public class AggregationAutoComplete {
     Long id;
     String code;
     String name;
+    Status status;
+    Object type;
 }

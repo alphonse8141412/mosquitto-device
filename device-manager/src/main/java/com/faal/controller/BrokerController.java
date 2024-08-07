@@ -208,7 +208,7 @@ public class BrokerController {
                                          @ApiParam(value = "creationDateEnd" , required = false) @RequestParam(value = "creationDateEnd", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime creationDateEnd,
                                          @ApiParam(value = "lastUpdateStart" , required = false) @RequestParam(value = "lastUpdateStart", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime lastUpdateStart,
                                          @ApiParam(value = "lastUpdateEnd" , required = false) @RequestParam(value = "lastUpdateEnd", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime lastUpdateEnd,
-                                         @ApiParam(value = "topics" , required = false) @RequestParam(value = "topics", required = false) List<Long>  topics,
+                                         @ApiParam(value = "topics" , required = false) @RequestParam(value = "topics", required = false) List<String>  topics,
                                          Pageable pageable) {
 
         /* Getting deviceList */

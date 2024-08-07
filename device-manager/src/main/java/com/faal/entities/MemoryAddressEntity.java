@@ -50,10 +50,14 @@ public class MemoryAddressEntity {
     private LocalDateTime lastUpdate;
     @Column(name = "name")
     private String name;
+    @Column(name = "code")
+    private String code;
     @Column(name = "address")
     private String address;
     @Column(name = "description")
     private String description;
+    @Column(name = "auto_save")
+    private boolean autoSave;
     @ManyToOne()
     @JoinColumn(name = "device_id")
     private DeviceEntity device;

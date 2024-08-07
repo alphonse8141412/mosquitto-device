@@ -11,15 +11,15 @@ import org.springframework.data.web.config.EnableSpringDataWebSupport;
  */
 @SpringBootApplication(scanBasePackages = "com.faal")
 @EnableSpringDataWebSupport
-public class UserManagerApplication extends SpringBootServletInitializer {
+public class DeviceManagerApplication extends SpringBootServletInitializer {
 
     public static void main(String[] args) {
-        SpringApplication.run(UserManagerApplication.class, args);
+        SpringApplication.run(DeviceManagerApplication.class, args);
     }
 
     @Override
     protected SpringApplicationBuilder configure(SpringApplicationBuilder builder) {
-        return builder.sources(UserManagerApplication.class);
+        return builder.sources(DeviceManagerApplication.class);
     }
 
 }

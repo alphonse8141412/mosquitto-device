@@ -19,7 +19,7 @@ public class BrokerRepositoryImpl implements BrokerRepositoryCustom {
     private EntityManager entityManager;
 
     @Override
-    public Page<BrokerEntity> readBrokersByFilters(String name, String code, LocalDateTime creationDateStart, LocalDateTime creationDateEnd, LocalDateTime lastUpdateStart, LocalDateTime lastUpdateEnd, List<Long> topics, Pageable pageable) {
+    public Page<BrokerEntity> readBrokersByFilters(String name, String code, LocalDateTime creationDateStart, LocalDateTime creationDateEnd, LocalDateTime lastUpdateStart, LocalDateTime lastUpdateEnd, List<String> topics, Pageable pageable) {
         BooleanBuilder builder = new BooleanBuilder();
         QBrokerEntity qBrokerEntity = QBrokerEntity.brokerEntity;
 
@@ -43,8 +43,8 @@ public class BrokerRepositoryImpl implements BrokerRepositoryCustom {
             builder.and(qBrokerEntity.lastUpdate.loe(lastUpdateEnd));
         }
 
-        if(topics != null){
-            builder.and(qBrokerEntity.topics.any().id.in(topics));
+        if(topics != null && !topics.isEmpty()){
+            builder.and(qBrokerEntity.topics.any().name.in(topics));
         }
 
         _BuildPageableJpaQuery<BrokerEntity> buildPageableJpaQuery = new _BuildPageableJpaQuery<>();

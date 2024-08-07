@@ -1,19 +1,19 @@
 package com.faal.entities;
 
 import com.faal.enumerate.DeviceStatus;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.TableGenerator;
 import jakarta.persistence.Temporal;
@@ -73,12 +73,15 @@ public class DeviceEntity {
     @ManyToOne
     @JoinColumn(name = "device_type_id")
     private DeviceTypeEntity deviceType;
-    @JoinTable(name = "device_topic", joinColumns = @JoinColumn(name = "device_id", referencedColumnName = "device_id"),
-        inverseJoinColumns = @JoinColumn(name = "topic_id", referencedColumnName = "topic_id"))
-    @OneToMany(fetch = FetchType.EAGER)
-    List<TopicEntity> topics;
+    @OneToOne
+    @JoinColumn(name = "topic_in_id")
+    TopicEntity topicIn;
+    @OneToOne
+    @JoinColumn(name = "topic_out_id")
+    TopicEntity topicOut;
     @OneToMany(mappedBy = "device")
     List<MemoryAddressEntity> memoryAddress;
-
+    @OneToMany(mappedBy = "device", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<DeviceMachineEntity> machines;
 }
 

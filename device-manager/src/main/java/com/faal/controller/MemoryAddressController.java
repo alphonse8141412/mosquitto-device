@@ -3,7 +3,6 @@ package com.faal.controller;
 import com.faal.annotations.F40gdaGatewayApi;
 import com.faal.exceptions.BadRequestHttpException;
 import com.faal.model.AggregationAutoComplete;
-import com.faal.model.BrokerDto;
 import com.faal.model.MemoryAddressDto;
 import com.faal.services.MemoryAddressService;
 import io.swagger.annotations.Api;
@@ -62,6 +61,12 @@ public class MemoryAddressController {
         if (memoryAddress.getId() != null){
             return updateMemoryAddress(memoryAddress.getId(), memoryAddress);
         }
+
+        if (!memoryAddressService.isValid(memoryAddress)){
+            log.error("memory exists {}", memoryAddress);
+            throw new BadRequestHttpException("memory exists");
+        }
+
         try{
             memoryAddress = memoryAddressService.save(memoryAddress);
         }catch (BadRequestHttpException e){

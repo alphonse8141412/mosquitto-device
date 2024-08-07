@@ -3,6 +3,7 @@ package com.faal.services.impl;
 import com.faal.entities.MemoryAddressEntity;
 import com.faal.mappers.MemoryAddressMapper;
 import com.faal.model.AggregationAutoComplete;
+import com.faal.model.DeviceDto;
 import com.faal.model.MemoryAddressDto;
 import com.faal.repositories.MemoryAddressRepository;
 import com.faal.services.MemoryAddressService;
@@ -92,5 +93,27 @@ public class MemoryAddressServiceImpl implements MemoryAddressService {
         return memoryAddressRepository.readMemoryAddressByFilters(name, address, creationDateStart, creationDateEnd, lastUpdateStart, lastUpdateEnd, deviceId, pageable).map(memoryAddressMapper::toDto);
     }
 
+    @Override
+    public Optional<MemoryAddressDto> findByCode(String code) {
+        return memoryAddressRepository.findByCode(code).map(memoryAddressMapper::toDto);
+    }
 
+    @Override
+    public List<MemoryAddressDto> findByDeviceId(Long deviceId) {
+        return memoryAddressRepository.findByDeviceId(deviceId).stream().map(memoryAddressMapper::toDto).toList();
+    }
+
+    @Override
+    public boolean isValid(MemoryAddressDto ma) {
+
+        return findByDeviceId(ma.getDevice().getId())
+                .stream()
+                .parallel()
+                .noneMatch(memoryAddressDto ->
+                    ma.getCode().equals(memoryAddressDto.getCode()) ||
+                    ma.getName().equals(memoryAddressDto.getName()) ||
+                    ma.getAddress().equals(memoryAddressDto.getAddress())
+                );
+
+    }
 }

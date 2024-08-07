@@ -28,4 +28,18 @@
             </column>
         </createTable>
     </changeSet>
+    <changeSet id="202406280928" author="ibrahima.fall">
+        <addColumn tableName="broker">
+            <column name="address" type="varchar(255)" defaultValue="''">
+                <constraints nullable="false" unique="true"/>
+            </column>
+        </addColumn>
+    </changeSet>
+    <changeSet id="202407010928" author="ibrahima.fall">
+        <addColumn tableName="broker">
+            <column name="status" type="varchar(255)" defaultValue="ACTIVATED">
+                <constraints nullable="false" unique="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
 </databaseChangeLog>

@@ -57,7 +57,9 @@ public class DeviceServiceImpl implements DeviceService {
         return deviceRepository
             .findById(deviceDTO.getId())
             .map(existingDevice -> {
+                existingDevice.getMachines().clear();
                 deviceMapper.partialUpdate(existingDevice, deviceDTO);
+                existingDevice.getMachines().forEach(machineDeviceEntity -> machineDeviceEntity.setDevice(existingDevice));
                 return existingDevice;
             })
             .map(deviceRepository::save)
@@ -96,8 +98,8 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     @Override
-    public Page<DeviceDto> readDevicesByFilters(String name, String code, LocalDateTime creationDateStart, LocalDateTime creationDateEnd, LocalDateTime lastUpdateStart, LocalDateTime lastUpdateEnd, String ipAddress, String serialAddress, String model, String producer, DeviceStatus status, String location, List<Long> memoryAddress, List<Long> topics, String deviceType, Pageable pageable) {
-        return deviceRepository.readDevicesByFilters(name, code, creationDateStart, creationDateEnd, lastUpdateStart, lastUpdateEnd, ipAddress, serialAddress, model, producer, status, location, memoryAddress, topics, deviceType, pageable).map(deviceMapper::toDto);
+    public Page<DeviceDto> readDevicesByFilters(String name, String code, LocalDateTime creationDateStart, LocalDateTime creationDateEnd, LocalDateTime lastUpdateStart, LocalDateTime lastUpdateEnd, String ipAddress, String serialAddress, String model, String producer, DeviceStatus status, String location, List<Long> memoryAddress, Long topicIn, Long topicOut, String deviceType, Pageable pageable) {
+        return deviceRepository.readDevicesByFilters(name, code, creationDateStart, creationDateEnd, lastUpdateStart, lastUpdateEnd, ipAddress, serialAddress, model, producer, status, location, memoryAddress, topicIn, topicOut, deviceType, pageable).map(deviceMapper::toDto);
     }
 
 }

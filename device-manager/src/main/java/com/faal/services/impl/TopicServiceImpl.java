@@ -1,6 +1,7 @@
 package com.faal.services.impl;
 
 import com.faal.entities.TopicEntity;
+import com.faal.enumerate.Status;
 import com.faal.mappers.TopicMapper;
 import com.faal.model.AggregationAutoComplete;
 import com.faal.model.TopicDto;
@@ -36,6 +37,7 @@ public class TopicServiceImpl implements TopicService {
         log.info("Request to save Topic : {}", topicDTO);
 
         final TopicEntity topic = topicMapper.toEntity(topicDTO);
+        topic.setStatus(Status.ACTIVATED);
 
         topicRepository.save(topic);
 
@@ -92,4 +94,13 @@ public class TopicServiceImpl implements TopicService {
         return topicRepository.readTopicsByFilters(name, creationDateStart, creationDateEnd, lastUpdateStart, lastUpdateEnd, brokers, pageable).map(topicMapper::toDto);
     }
 
+    @Override
+    public Optional<TopicDto> findByName(String name) {
+        return topicRepository.findByName(name).map(topicMapper::toDto);
+    }
+
+    @Override
+    public Optional<TopicDto> findByDeviceId(Long deviceId) {
+        return null; //topicRepository.findByDeviceId(deviceId).map(topicMapper::toDto);
+    }
 }

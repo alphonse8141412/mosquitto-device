@@ -88,8 +88,8 @@ public class MemoryValueServiceImpl implements MemoryValueService {
     }
 
     @Override
-    public Page<MemoryValueDto> readMemoryValueByFilters(Double valueStart, Double valueEnd, LocalDateTime lastUpdateStart, LocalDateTime lastUpdateEnd, Long memoryAddressId, Long deviceId, Pageable pageable) {
-        return memoryValueRepository.readMemoryValueByFilters(valueStart, valueEnd, lastUpdateStart, lastUpdateEnd, memoryAddressId, deviceId, pageable).map(memoryValueMapper::toDto);
+    public Page<MemoryValueDto> readMemoryValueByFilters(Double valueStart, Double valueEnd, LocalDateTime creationUpdateStart, LocalDateTime creationUpdateEnd, LocalDateTime lastUpdateStart, LocalDateTime lastUpdateEnd, Long memoryAddressId, Long deviceId, Pageable pageable) {
+        return memoryValueRepository.readMemoryValueByFilters(valueStart, valueEnd, creationUpdateStart, creationUpdateEnd, lastUpdateStart, lastUpdateEnd, memoryAddressId, deviceId, pageable).map(memoryValueMapper::toDto);
     }
 
 }

@@ -14,4 +14,5 @@
     <include file="db/changelog/202406140813_added_entity_memory_address.xml" />
     <include file="db/changelog/202406140814_added_entity_memory_value.xml" />
     <include file="db/changelog/202406140815_added_entity_topic.xml" />
+    <include file="db/changelog/202408021936_added_entity_device_machine.xml" />
 </databaseChangeLog>

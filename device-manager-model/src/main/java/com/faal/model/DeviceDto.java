@@ -7,6 +7,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.ToString;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -20,6 +21,7 @@ import java.util.List;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
+@ToString
 public class DeviceDto {
 
     @ApiModelProperty(accessMode = ApiModelProperty.AccessMode.READ_ONLY, hidden = true)
@@ -36,8 +38,9 @@ public class DeviceDto {
     private DeviceStatus status;
     private String location;
     private List<MemoryAddressDto> memoryAddress;
-    private List<TopicDto> topics;
+    private TopicDto topicIn;
+    private TopicDto topicOut;
     private DeviceTypeDto deviceType;
-
+    private List<DeviceMachineDto> machines;
 }
 

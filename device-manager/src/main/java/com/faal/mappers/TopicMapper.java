@@ -2,6 +2,7 @@ package com.faal.mappers;
 
 import com.faal.entities.BrokerEntity;
 import com.faal.entities.TopicEntity;
+import com.faal.model.AggregationAutoComplete;
 import com.faal.model.BrokerDto;
 import com.faal.model.TopicDto;
 import org.mapstruct.Mapper;

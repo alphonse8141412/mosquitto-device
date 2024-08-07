@@ -11,5 +11,5 @@ import java.util.List;
 
 public interface BrokerRepositoryCustom {
 
-    Page<BrokerEntity> readBrokersByFilters(String name, String code, LocalDateTime creationDateStart, LocalDateTime creationDateEnd, LocalDateTime lastUpdateStart, LocalDateTime lastUpdateEnd, List<Long> topics, Pageable pageable);
+    Page<BrokerEntity> readBrokersByFilters(String name, String code, LocalDateTime creationDateStart, LocalDateTime creationDateEnd, LocalDateTime lastUpdateStart, LocalDateTime lastUpdateEnd, List<String> topics, Pageable pageable);
 }

@@ -2,6 +2,7 @@ package com.faal.services;
 
 import com.faal.model.AggregationAutoComplete;
 import com.faal.model.TopicDto;
+import org.springframework.boot.autoconfigure.kafka.KafkaProperties;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -56,4 +57,8 @@ public interface TopicService {
     List<AggregationAutoComplete> readTopicsAutocomplete();
 
     Page<TopicDto> readTopicsByFilters(String name, LocalDateTime creationDateStart, LocalDateTime creationDateEnd, LocalDateTime lastUpdateStart, LocalDateTime lastUpdateEnd, List<Long> brokers, Pageable pageable);
+
+    Optional<TopicDto> findByName(String name);
+
+    Optional<TopicDto> findByDeviceId(Long deviceId);
 }

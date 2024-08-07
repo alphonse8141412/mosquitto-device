@@ -1,6 +1,5 @@
 package com.faal.services;
 
-import com.faal.entities.MemoryAddressEntity;
 import com.faal.model.AggregationAutoComplete;
 import com.faal.model.MemoryAddressDto;
 import org.springframework.data.domain.Page;
@@ -57,4 +56,9 @@ public interface MemoryAddressService {
     List<AggregationAutoComplete> readMemoryAddresssAutocomplete();
 
     Page<MemoryAddressDto> readMemoryAddressByFilters(String name, String address, LocalDateTime creationDateStart, LocalDateTime creationDateEnd, LocalDateTime lastUpdateStart, LocalDateTime lastUpdateEnd, Long deviceId, Pageable pageable);
+
+    Optional<MemoryAddressDto> findByCode(String code);
+    List<MemoryAddressDto> findByDeviceId(Long code);
+
+    boolean isValid(MemoryAddressDto memoryAddress);
 }

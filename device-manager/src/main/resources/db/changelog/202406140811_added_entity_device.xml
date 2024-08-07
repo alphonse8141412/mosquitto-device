@@ -61,4 +61,26 @@
             </column>
         </createTable>
     </changeSet>
+    <changeSet id="202407311857" author="ibrahima.fall">
+        <addColumn tableName="device">
+            <column name="topic_id" type="bigint"/>
+        </addColumn>
+    </changeSet>
+    <changeSet id="202407311859" author="ibrahima.fall">
+        <addColumn tableName="device">
+            <column name="topicIn_id" type="bigint"/>
+            <column name="topicOut_id" type="bigint"/>
+        </addColumn>
+    </changeSet>
+    <changeSet id="202402081859" author="ibrahima.fall">
+        <addColumn tableName="device">
+            <column name="topic_in_id" type="bigint"/>
+            <column name="topic_out_id" type="bigint"/>
+        </addColumn>
+    </changeSet>
+    <changeSet id="202402081900" author="ibrahima.fall">
+        <addColumn tableName="device">
+            <column name="topic_type" type="varchar(255)"/>
+        </addColumn>
+    </changeSet>
 </databaseChangeLog>

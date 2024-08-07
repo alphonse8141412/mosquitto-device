@@ -199,12 +199,13 @@ public class DeviceController {
                                          @ApiParam(value = "status" , required = false) @RequestParam(value = "status", required = false) DeviceStatus status,
                                          @ApiParam(value = "location" , required = false) @RequestParam(value = "location", required = false) String location,
                                          @ApiParam(value = "memoryAddress" , required = false) @RequestParam(value = "memoryAddress", required = false) List<Long> memoryAddress,
-                                         @ApiParam(value = "topics" , required = false) @RequestParam(value = "topics", required = false) List<Long>  topics,
+                                         @ApiParam(value = "topicIn" , required = false) @RequestParam(value = "topicIn", required = false) Long  topicIn,
+                                         @ApiParam(value = "topicOut" , required = false) @RequestParam(value = "topicOut", required = false) Long  topicOut,
                                          @ApiParam(value = "deviceType" , required = false) @RequestParam(value = "deviceType", required = false) String deviceType,
                                          Pageable pageable) {
 
         /* Getting deviceList */
-        return deviceService.readDevicesByFilters(name, code, creationDateStart, creationDateEnd, lastUpdateStart, lastUpdateEnd, ipAddress, serialAddress, model, producer, status, location, memoryAddress, topics, deviceType, pageable);
+        return deviceService.readDevicesByFilters(name, code, creationDateStart, creationDateEnd, lastUpdateStart, lastUpdateEnd, ipAddress, serialAddress, model, producer, status, location, memoryAddress, topicIn, topicOut, deviceType, pageable);
 
     }
 

@@ -1,6 +1,7 @@
 package com.faal.model;
 
 
+import com.faal.enumerate.Status;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -29,5 +30,7 @@ public class BrokerDto {
     private LocalDateTime lastUpdate;
     private String name;
     private String description;
+    private String address;
+    private Status status;
     private List<TopicDto> topics;
 }
