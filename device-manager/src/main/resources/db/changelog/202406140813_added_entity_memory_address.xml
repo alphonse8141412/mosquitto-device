@@ -33,6 +33,9 @@
                 <constraints nullable="false" unique="false"/>
             </column>
             <column name="device_id" type="bigint">
+                <constraints nullable="true" unique="false"/>
+            </column>
+            <column name="auto_save" type="boolean" defaultValue="0">
                 <constraints nullable="false" unique="false"/>
             </column>
         </createTable>

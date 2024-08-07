@@ -13,6 +13,7 @@ import com.faal.services.TopicService;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.eclipse.paho.mqttv5.client.IMqttClient;
 import org.eclipse.paho.mqttv5.common.MqttException;
 import org.eclipse.paho.mqttv5.common.MqttMessage;
@@ -136,13 +137,13 @@ public class MqttServiceImpl implements MqttService {
     }
 
     private void rePublishMessage(TopicDto topicOut, MemoryValueDto value, String inputTopic) {
-        if(topicOut == null){
+        if(topicOut == null || StringUtils.isEmpty(inputTopic)){
             return;
         }
 
         try {
 
-            IMqttClient client = (IMqttClient) applicationContext.getBean(inputTopic);
+            IMqttClient client = (IMqttClient) applicationContext.getBean(topicOut.getName());
 
             if (!client.isConnected()){
                 client.connect();

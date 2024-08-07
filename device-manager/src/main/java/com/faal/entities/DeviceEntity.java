@@ -79,7 +79,7 @@ public class DeviceEntity {
     @OneToOne
     @JoinColumn(name = "topic_out_id")
     TopicEntity topicOut;
-    @OneToMany(mappedBy = "device")
+    @OneToMany(mappedBy = "device", cascade = CascadeType.MERGE)
     List<MemoryAddressEntity> memoryAddress;
     @OneToMany(mappedBy = "device", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<DeviceMachineEntity> machines;

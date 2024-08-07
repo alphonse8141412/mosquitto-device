@@ -17,6 +17,9 @@ public interface MemoryValueMapper extends EntityMapper<MemoryValueDto, MemoryVa
 
     @Mapping(target = "memoryAddress", source = "memoryAddress", ignore = true)
     @Mapping(target = "deviceType", source = "deviceType", ignore = true)
+    @Mapping(target = "topicIn", source = "deviceType", ignore = true)
+    @Mapping(target = "topicOut", source = "deviceType", ignore = true)
+    @Mapping(target = "machines", source = "deviceType", ignore = true)
     DeviceDto deviceEntityToDeviceDto(DeviceEntity deviceEntity);
 
 }

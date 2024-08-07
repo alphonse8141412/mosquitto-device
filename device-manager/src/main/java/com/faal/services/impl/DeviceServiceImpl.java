@@ -17,7 +17,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.Calendar;
-import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -45,6 +44,7 @@ public class DeviceServiceImpl implements DeviceService {
 
         final DeviceEntity device = deviceMapper.toEntity(deviceDTO);
         device.setStatus(DeviceStatus.ACTIVATED);
+        device.getMachines().forEach(deviceMachineEntity -> deviceMachineEntity.setDevice(device));
         deviceRepository.save(device);
 
         return deviceMapper.toDto(device);
@@ -57,9 +57,11 @@ public class DeviceServiceImpl implements DeviceService {
         return deviceRepository
             .findById(deviceDTO.getId())
             .map(existingDevice -> {
+                existingDevice.getMemoryAddress().clear();
                 existingDevice.getMachines().clear();
                 deviceMapper.partialUpdate(existingDevice, deviceDTO);
                 existingDevice.getMachines().forEach(machineDeviceEntity -> machineDeviceEntity.setDevice(existingDevice));
+                existingDevice.getMemoryAddress().forEach(memoryAddressEntity ->  memoryAddressEntity.setDevice(existingDevice));
                 return existingDevice;
             })
             .map(deviceRepository::save)
@@ -98,8 +100,8 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     @Override
-    public Page<DeviceDto> readDevicesByFilters(String name, String code, LocalDateTime creationDateStart, LocalDateTime creationDateEnd, LocalDateTime lastUpdateStart, LocalDateTime lastUpdateEnd, String ipAddress, String serialAddress, String model, String producer, DeviceStatus status, String location, List<Long> memoryAddress, Long topicIn, Long topicOut, String deviceType, Pageable pageable) {
-        return deviceRepository.readDevicesByFilters(name, code, creationDateStart, creationDateEnd, lastUpdateStart, lastUpdateEnd, ipAddress, serialAddress, model, producer, status, location, memoryAddress, topicIn, topicOut, deviceType, pageable).map(deviceMapper::toDto);
+    public Page<DeviceDto> readDevicesByFilters(String name, String code, LocalDateTime creationDateStart, LocalDateTime creationDateEnd, LocalDateTime lastUpdateStart, LocalDateTime lastUpdateEnd, String ipAddress, String serialAddress, String model, String producer, DeviceStatus status, String location, List<Long> memoryAddress, Long topicIn, Long topicOut, Long machineId, String deviceType, Pageable pageable) {
+        return deviceRepository.readDevicesByFilters(name, code, creationDateStart, creationDateEnd, lastUpdateStart, lastUpdateEnd, ipAddress, serialAddress, model, producer, status, location, memoryAddress, topicIn, topicOut, machineId, deviceType, pageable).map(deviceMapper::toDto);
     }
 
 }

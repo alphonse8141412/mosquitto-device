@@ -99,6 +99,7 @@ public class MqttConfiguration {
             .get();
     }
     IMqttClient initClient(TopicDto topic, String brokerAddress){
+        log.info("start init client outgoing for topic {} on broker address {}", topic.getName(), brokerAddress);
         MqttConnectionOptions options = new MqttConnectionOptions();
         options.setAutomaticReconnect(true);
         options.setCleanStart(false);
@@ -108,6 +109,7 @@ public class MqttConfiguration {
         try {
             publisher = new MqttClient("tcp://".concat(brokerAddress).concat(":1883"), topic.getName());
             publisher.connect(options);
+            log.info("end init client outgoing for topic {} on broker address {}", topic.getName(), brokerAddress);
             return publisher;
         } catch (MqttException e) {
             log.error("connection failed for client {}", topic.getName());

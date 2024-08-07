@@ -15,6 +15,8 @@ import io.swagger.annotations.ApiParam;
 import io.swagger.annotations.ApiResponse;
 import io.swagger.annotations.ApiResponses;
 import lombok.extern.slf4j.Slf4j;
+import org.antlr.v4.runtime.misc.Interval;
+import org.postgresql.util.PGInterval;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -91,10 +93,12 @@ public class BrokerController {
     public Optional<BrokerDto> readBrokerById(
         @ApiParam(value = "Name of the broker", required = true) @PathVariable(value = "brokerId") Long brokerId) {
 
+        log.info("[readBrokerById] id {}", brokerId);
+
         /* Getting broker */
         Optional<BrokerDto> broker = brokerService.findOne(brokerId);
 
-        log.info("[readBrokerById]");
+        log.info("[readBrokerById] broker {}", broker);
         return broker;
     }
 
@@ -149,7 +153,7 @@ public class BrokerController {
         /* Updating broker */
         Optional<BrokerDto> response = brokerService.partialUpdate(broker);
 
-        log.info("updateBroker end ok - brokerId: {}", broker.getId());
+        log.info("updateBroker end ok - broker: {}", response);
 
         return ResponseEntity.ok(response.orElse(null));
     }

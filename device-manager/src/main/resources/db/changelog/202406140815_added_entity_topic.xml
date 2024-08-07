@@ -24,11 +24,21 @@
                 <constraints nullable="false" unique="true"/>
             </column>
             <column name="description" type="varchar(255)">
-                <constraints nullable="false" unique="true"/>
+                <constraints nullable="true" unique="true"/>
             </column>
             <column name="broker_id" type="bigint">
+                <constraints nullable="true" unique="false"/>
+            </column>
+            <column name="qos" type="bigint" defaultValue="1">
                 <constraints nullable="false" unique="false"/>
             </column>
+            <column name="status" type="varchar(255)" defaultValue="ACTIVATED">
+                <constraints nullable="false" unique="false"/>
+            </column>
+            <column name="second_level" type="boolean" defaultValue="false">
+                <constraints nullable="false" unique="false"/>
+            </column>
+            <column name="topic_type" type="varchar(255)"/>
         </createTable>
     </changeSet>
     <changeSet id="202406280928" author="ibrahima.fall">

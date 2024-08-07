@@ -100,7 +100,7 @@ public class MemoryAddressController {
         return memoryAddress;
     }
 
-    @ApiOperation(value = "Read al memoryAddresss", notes = "A memoryAddress is identified by its Id")
+    @ApiOperation(value = "Read al memoryAddress", notes = "A memoryAddress is identified by its Id")
     @ApiResponses(value = {
         @ApiResponse(code = 200, message = "Success"),
         @ApiResponse(code = 400, message = "Request sent by the client was syntactically incorrect"),
@@ -109,7 +109,7 @@ public class MemoryAddressController {
     @GetMapping(value = "/memory-address", produces = "application/json")
     @ResponseStatus(HttpStatus.OK)
     @F40gdaGatewayApi
-    public Page<MemoryAddressDto> readMemoryAddresss(Pageable pageable) {
+    public Page<MemoryAddressDto> readMemoryAddress(Pageable pageable) {
 
         /* Getting memoryAddress */
         return memoryAddressService.findAll(pageable);

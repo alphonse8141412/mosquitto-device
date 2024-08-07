@@ -20,7 +20,7 @@ public class DeviceRepositoryImpl implements DeviceRepositoryCustom {
     private EntityManager entityManager;
 
     @Override
-    public Page<DeviceEntity> readDevicesByFilters(String name, String code, LocalDateTime creationDateStart, LocalDateTime creationDateEnd, LocalDateTime lastUpdateStart, LocalDateTime lastUpdateEnd, String ipAddress, String serialAddress, String model, String producer, DeviceStatus status, String location, List<Long> memoryAddress, Long topicIn, Long topicOut, String deviceType, Pageable pageable) {
+    public Page<DeviceEntity> readDevicesByFilters(String name, String code, LocalDateTime creationDateStart, LocalDateTime creationDateEnd, LocalDateTime lastUpdateStart, LocalDateTime lastUpdateEnd, String ipAddress, String serialAddress, String model, String producer, DeviceStatus status, String location, List<Long> memoryAddress, Long topicIn, Long topicOut, Long machineId, String deviceType, Pageable pageable) {
         BooleanBuilder builder = new BooleanBuilder();
         QDeviceEntity qDeviceEntity = QDeviceEntity.deviceEntity;
 
@@ -82,6 +82,10 @@ public class DeviceRepositoryImpl implements DeviceRepositoryCustom {
 
         if(topicOut != null){
             builder.and(qDeviceEntity.topicOut.id.eq(topicOut));
+        }
+
+        if(machineId != null){
+            builder.and(qDeviceEntity.machines.any().machineId.eq(machineId));
         }
 
         if(deviceType != null){

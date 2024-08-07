@@ -55,6 +55,7 @@ public class BrokerServiceImpl implements BrokerService {
             .findById(brokerDTO.getId())
             .map(existingBroker -> {
                 brokerMapper.partialUpdate(existingBroker, brokerDTO);
+                existingBroker.getTopics().forEach(topic -> topic.setBroker(existingBroker));
                 return existingBroker;
             })
             .map(brokerRepository::save)

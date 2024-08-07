@@ -1,5 +1,6 @@
 package com.faal.entities;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;
@@ -42,10 +43,10 @@ public class MemoryAddressEntity {
     private Long id;
     @CreatedDate
     @Temporal(TemporalType.TIMESTAMP)
-    @Column(name = "creation_date", insertable = true, updatable = false)
+    @Column(name = "creation_date")
     private LocalDateTime creationDate;
     @LastModifiedDate
-    @Column(name = "last_update", insertable = false, updatable = true)
+    @Column(name = "last_update")
     @Temporal(TemporalType.TIMESTAMP)
     private LocalDateTime lastUpdate;
     @Column(name = "name")
