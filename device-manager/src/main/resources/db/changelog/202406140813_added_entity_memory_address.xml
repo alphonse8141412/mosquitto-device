@@ -40,11 +40,4 @@
             </column>
         </createTable>
     </changeSet>
-    <changeSet id="202407041637" author="ibrahima.fall">
-        <addColumn tableName="memory_address">
-            <column name="auto_save" type="boolean" defaultValue="0">
-                <constraints nullable="false" unique="false"/>
-            </column>
-        </addColumn>
-    </changeSet>
 </databaseChangeLog>

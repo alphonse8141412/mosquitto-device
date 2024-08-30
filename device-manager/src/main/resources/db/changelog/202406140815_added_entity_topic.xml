@@ -41,30 +41,4 @@
             <column name="topic_type" type="varchar(255)"/>
         </createTable>
     </changeSet>
-    <changeSet id="202406280928" author="ibrahima.fall">
-        <addColumn tableName="topic">
-            <column name="qos" type="bigint" defaultValue="1">
-                <constraints nullable="false" unique="false"/>
-            </column>
-        </addColumn>
-    </changeSet>
-    <changeSet id="202407010928" author="ibrahima.fall">
-        <addColumn tableName="topic">
-            <column name="status" type="varchar(255)" defaultValue="ACTIVATED">
-                <constraints nullable="false" unique="false"/>
-            </column>
-        </addColumn>
-    </changeSet>
-    <changeSet id="202407270928" author="ibrahima.fall">
-        <addColumn tableName="topic">
-            <column name="second_level" type="boolean" defaultValue="false">
-                <constraints nullable="false" unique="false"/>
-            </column>
-        </addColumn>
-    </changeSet>
-    <changeSet id="202402081900" author="ibrahima.fall">
-        <addColumn tableName="topic">
-            <column name="topic_type" type="varchar(255)"/>
-        </addColumn>
-    </changeSet>
 </databaseChangeLog>
