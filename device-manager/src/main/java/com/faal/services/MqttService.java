@@ -9,9 +9,7 @@ public interface MqttService {
 
     void readMessage(Message<Object> message);
 
-    boolean addTopic(String name);
-
-    IMqttClient initClient(TopicDto topic, String brokerAddress);
+    void initClient(TopicDto topic, String brokerAddress);
 
     void rePublishMessage(TopicDto topicOut, MemoryValueDto value, String inputTopic);
 }

@@ -69,10 +69,7 @@ public class MqttConfiguration {
             }).flatMap(Collection::stream)
             .filter(topicDto -> topicDto.getStatus() == Status.ACTIVATED)
             .filter(topicDto -> topicDto.getType() == TopicType.OUT)
-            .peek(topicDto -> log.info("init topic {}", topicDto.getName()))
-            .map(topicDto -> mqttService.initClient(topicDto, address.get()))
-            .filter(Objects::nonNull)
-            .forEach(iMqttClient -> applicationContext.registerBean(iMqttClient.getClientId(), IMqttClient.class, () -> iMqttClient ));
+            .forEach(topicDto -> mqttService.initClient(topicDto, address.get()));
     }
 
     public MqttConnectionOptions getMqttConnectionOptions(String brokerAddress) {

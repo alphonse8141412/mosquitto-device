@@ -7,6 +7,7 @@ import com.faal.model.AggregationAutoComplete;
 import com.faal.model.BrokerDto;
 import com.faal.repositories.BrokerRepository;
 import com.faal.services.BrokerService;
+import com.faal.services.MqttService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -32,6 +33,8 @@ public class BrokerServiceImpl implements BrokerService {
 
     private final BrokerMapper brokerMapper;
 
+    private final MqttService mqttService;
+
     @Override
     public BrokerDto save(BrokerDto brokerDTO) {
         log.info("Request to save Broker : {}", brokerDTO);
@@ -44,6 +47,7 @@ public class BrokerServiceImpl implements BrokerService {
 
         brokerRepository.save(broker);
 
+        broker.getTopics().forEach(topic -> topic.setBroker(broker));
         return brokerMapper.toDto(broker);
     }
 
@@ -56,6 +60,7 @@ public class BrokerServiceImpl implements BrokerService {
             .map(existingBroker -> {
                 brokerMapper.partialUpdate(existingBroker, brokerDTO);
                 existingBroker.getTopics().forEach(topic -> topic.setBroker(existingBroker));
+                log.info("Request to partially update BrokerEntity : {}", existingBroker);
                 return existingBroker;
             })
             .map(brokerRepository::save)

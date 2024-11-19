@@ -23,12 +23,16 @@ import org.eclipse.paho.mqttv5.common.MqttException;
 import org.eclipse.paho.mqttv5.common.MqttMessage;
 import org.eclipse.paho.mqttv5.common.packet.MqttProperties;
 import org.eclipse.paho.mqttv5.common.packet.UserProperty;
+import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.NoSuchBeanDefinitionException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.support.BeanDefinitionRegistry;
+import org.springframework.beans.factory.support.DefaultListableBeanFactory;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.MessageHeaders;
 import org.springframework.stereotype.Service;
 import org.springframework.web.context.WebApplicationContext;
+import org.springframework.web.context.support.GenericWebApplicationContext;
 
 import javax.ws.rs.NotFoundException;
 import java.io.IOException;
@@ -51,8 +55,7 @@ public class MqttServiceImpl implements MqttService {
     @Autowired
     private MemoryAddressService memoryAddressService;
     @Autowired
-    private WebApplicationContext applicationContext;
-
+    private GenericWebApplicationContext applicationContext;
     @Autowired
     private ObjectMapper objectMapper;
 
@@ -184,8 +187,48 @@ public class MqttServiceImpl implements MqttService {
 
 
     @Override
-    public boolean addTopic(String name) {
-        return true;
+    public void initClient(TopicDto topic, String brokerAddress) {
+        log.info("start init client outgoing for topic {} on broker address {}", topic.getName(), brokerAddress);
+
+        if (brokerAddress == null){
+            log.info("broker address {} is null or empty", brokerAddress);
+
+            return;
+        }
+
+        try {
+            if(applicationContext.containsBean(topic.getName())){
+                try {
+                    IMqttClient iMqttClient = (IMqttClient) applicationContext.getBean(topic.getName());
+
+                    if (iMqttClient.isConnected()){
+                        iMqttClient.disconnect();
+                    }
+                    log.info("destroying bean {}", topic.getName());
+                    applicationContext.removeBeanDefinition(topic.getName());
+                } catch (NoSuchBeanDefinitionException e) {
+                    log.info("bean {} not exist", topic.getName());
+                }
+            }
+
+            if (topic.getStatus() == Status.ACTIVATED){
+
+                IMqttClient iMqttClientNew = new MqttClient(PROTOCOLE.concat(brokerAddress).concat(MQTT_PORT), topic.getName());
+
+                applicationContext.registerBean(iMqttClientNew.getClientId(), IMqttClient.class, () -> iMqttClientNew );
+                MqttConnectionOptions options = new MqttConnectionOptions();
+                options.setAutomaticReconnect(true);
+                options.setCleanStart(false);
+                options.setConnectionTimeout(10);
+
+                iMqttClientNew.connect(options);
+
+                log.info("end init client outgoing for topic {} on broker address {}", topic.getName(), brokerAddress);
+            }
+        } catch (MqttException e) {
+            log.error("connection failed for client {}", topic.getName());
+            //throw new RuntimeException("connection failed for client ".concat(topic.getName()));
+        }
     }
 
     @Override
