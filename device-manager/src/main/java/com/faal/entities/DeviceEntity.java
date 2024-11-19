@@ -81,7 +81,5 @@ public class DeviceEntity {
     TopicEntity topicOut;
     @OneToMany(mappedBy = "device", cascade = CascadeType.MERGE)
     List<MemoryAddressEntity> memoryAddress;
-    @OneToMany(mappedBy = "device", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<DeviceMachineEntity> machines;
 }
 

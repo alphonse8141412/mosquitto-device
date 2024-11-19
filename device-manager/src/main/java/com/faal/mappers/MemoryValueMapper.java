@@ -1,9 +1,7 @@
 package com.faal.mappers;
 
-import com.faal.entities.BrokerEntity;
 import com.faal.entities.DeviceEntity;
 import com.faal.entities.MemoryValueEntity;
-import com.faal.model.BrokerDto;
 import com.faal.model.DeviceDto;
 import com.faal.model.MemoryValueDto;
 import org.mapstruct.Mapper;
@@ -19,7 +17,6 @@ public interface MemoryValueMapper extends EntityMapper<MemoryValueDto, MemoryVa
     @Mapping(target = "deviceType", source = "deviceType", ignore = true)
     @Mapping(target = "topicIn", source = "deviceType", ignore = true)
     @Mapping(target = "topicOut", source = "deviceType", ignore = true)
-    @Mapping(target = "machines", source = "deviceType", ignore = true)
     DeviceDto deviceEntityToDeviceDto(DeviceEntity deviceEntity);
 
 }

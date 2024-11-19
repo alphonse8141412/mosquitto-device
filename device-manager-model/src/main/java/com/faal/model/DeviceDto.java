@@ -41,6 +41,5 @@ public class DeviceDto {
     private TopicDto topicIn;
     private TopicDto topicOut;
     private DeviceTypeDto deviceType;
-    private List<DeviceMachineDto> machines;
 }
 
