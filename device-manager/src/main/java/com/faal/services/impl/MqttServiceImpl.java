@@ -227,49 +227,6 @@ public class MqttServiceImpl implements MqttService {
             }
         } catch (MqttException e) {
             log.error("connection failed for client {}", topic.getName());
-            //throw new RuntimeException("connection failed for client ".concat(topic.getName()));
-        }
-    }
-
-    @Override
-    public IMqttClient initClient(TopicDto topic, String brokerAddress) {
-        log.info("start init client outgoing for topic {} on broker address {}", topic.getName(), brokerAddress);
-
-        MqttConnectionOptions options = new MqttConnectionOptions();
-        options.setAutomaticReconnect(true);
-        options.setCleanStart(false);
-        options.setConnectionTimeout(10);
-
-        IMqttClient publisher;
-
-        if (topic.getStatus() == Status.ACTIVATED){
-            try {
-                publisher = new MqttClient(PROTOCOLE.concat(brokerAddress).concat(MQTT_PORT), topic.getName());
-
-                if (!publisher.isConnected()){
-                    publisher.connect(options);
-                }
-
-                log.info("end init client outgoing for topic {} on broker address {}", topic.getName(), brokerAddress);
-                return publisher;
-            } catch (MqttException e) {
-                log.error("connection failed for client {}", topic.getName());
-                throw new RuntimeException("connection failed for client ".concat(topic.getName()));
-            }
-        }else{
-            try {
-                publisher = new MqttClient(PROTOCOLE.concat(brokerAddress).concat(MQTT_PORT), topic.getName());
-
-                if (publisher.isConnected()){
-                    publisher.disconnect();
-                }
-
-                log.info("end disconnected client outgoing for topic {} on broker address {}", topic.getName(), brokerAddress);
-                return publisher;
-            } catch (MqttException e) {
-                log.error("disconnection failed for client {}", topic.getName());
-                throw new RuntimeException("disconnection failed for client ".concat(topic.getName()));
-            }
         }
     }
 }

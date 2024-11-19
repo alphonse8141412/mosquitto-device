@@ -20,10 +20,10 @@
             <column name="creation_date" type="TIMESTAMP" defaultValueComputed="now()">
                 <constraints nullable="false" />
             </column>
-            <column name="name" type="varchar(255)">
+            <column name="name" type="text">
                 <constraints nullable="false" unique="true"/>
             </column>
-            <column name="description" type="varchar(255)">
+            <column name="description" type="text">
                 <constraints nullable="true" unique="true"/>
             </column>
             <column name="broker_id" type="bigint">
@@ -32,13 +32,13 @@
             <column name="qos" type="bigint" defaultValue="1">
                 <constraints nullable="false" unique="false"/>
             </column>
-            <column name="status" type="varchar(255)" defaultValue="ACTIVATED">
+            <column name="status" type="text" defaultValue="ACTIVATED">
                 <constraints nullable="false" unique="false"/>
             </column>
             <column name="second_level" type="boolean" defaultValue="false">
                 <constraints nullable="false" unique="false"/>
             </column>
-            <column name="topic_type" type="varchar(255)"/>
+            <column name="topic_type" type="text"/>
         </createTable>
     </changeSet>
 </databaseChangeLog>

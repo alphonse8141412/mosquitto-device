@@ -14,10 +14,10 @@
             <column name="broker_id" type="bigint">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
-            <column name="name" type="varchar(255)">
+            <column name="name" type="text">
                 <constraints nullable="false" unique="true"/>
             </column>
-            <column name="description" type="varchar(255)">
+            <column name="description" type="text">
                 <constraints nullable="true" unique="false"/>
             </column>
             <column name="last_update" type="TIMESTAMP" defaultValueComputed="now()">
@@ -30,14 +30,14 @@
     </changeSet>
     <changeSet id="202406280928" author="ibrahima.fall">
         <addColumn tableName="broker">
-            <column name="address" type="varchar(255)" defaultValue="''">
+            <column name="address" type="text" defaultValue="''">
                 <constraints nullable="false" unique="true"/>
             </column>
         </addColumn>
     </changeSet>
     <changeSet id="202407010928" author="ibrahima.fall">
         <addColumn tableName="broker">
-            <column name="status" type="varchar(255)" defaultValue="ACTIVATED">
+            <column name="status" type="text" defaultValue="ACTIVATED">
                 <constraints nullable="false" unique="false"/>
             </column>
         </addColumn>

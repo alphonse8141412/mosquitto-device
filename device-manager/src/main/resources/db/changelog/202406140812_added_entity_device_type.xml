@@ -14,10 +14,10 @@
             <column name="device_type_id" type="bigint">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
-            <column name="name" type="varchar(255)">
+            <column name="name" type="text">
                 <constraints nullable="false" unique="true"/>
             </column>
-            <column name="description" type="varchar(255)">
+            <column name="description" type="text">
                 <constraints nullable="true" unique="false"/>
             </column>
             <column name="last_update" type="TIMESTAMP" defaultValueComputed="now()">
