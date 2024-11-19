@@ -1,5 +1,6 @@
 package com.faal.services.impl;
 
+import com.faal.enumerate.Status;
 import com.faal.enumerate.TopicMessageCustomHeaders;
 import com.faal.exceptions.BadRequestException;
 import com.faal.model.MemoryAddressDto;
@@ -12,9 +13,12 @@ import com.faal.services.MqttService;
 import com.faal.services.TopicService;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.querydsl.core.types.dsl.StringExpression;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.eclipse.paho.mqttv5.client.IMqttClient;
+import org.eclipse.paho.mqttv5.client.MqttClient;
+import org.eclipse.paho.mqttv5.client.MqttConnectionOptions;
 import org.eclipse.paho.mqttv5.common.MqttException;
 import org.eclipse.paho.mqttv5.common.MqttMessage;
 import org.eclipse.paho.mqttv5.common.packet.MqttProperties;
@@ -37,6 +41,8 @@ import java.util.Optional;
 @Slf4j
 public class MqttServiceImpl implements MqttService {
 
+    private static final String MQTT_PORT = ":1883";
+    private static final String PROTOCOLE = "tcp://";
     @Autowired
     private TopicService topicService;
     @Autowired
@@ -76,7 +82,7 @@ public class MqttServiceImpl implements MqttService {
 
             if (memoryAddress.isEmpty()){
                 log.error("no memory address found for memory code {} from topic {}", memoryCode, topic);
-                return;
+                throw new  NotFoundException("no memory address found for memory code " + memoryCode);
             }
 
             MemoryValueDto memoryValue = MemoryValueDto.builder()
@@ -125,7 +131,6 @@ public class MqttServiceImpl implements MqttService {
         if (topicName == null){
             isValid = false;
             log.error("no topic name in message header");
-
         }
 
         if (memoryCode == null){
@@ -136,7 +141,8 @@ public class MqttServiceImpl implements MqttService {
         return isValid;
     }
 
-    private void rePublishMessage(TopicDto topicOut, MemoryValueDto value, String inputTopic) {
+    @Override
+    public void rePublishMessage(TopicDto topicOut, MemoryValueDto value, String inputTopic) {
         if(topicOut == null || StringUtils.isEmpty(inputTopic)){
             return;
         }
@@ -180,5 +186,47 @@ public class MqttServiceImpl implements MqttService {
     @Override
     public boolean addTopic(String name) {
         return true;
+    }
+
+    @Override
+    public IMqttClient initClient(TopicDto topic, String brokerAddress) {
+        log.info("start init client outgoing for topic {} on broker address {}", topic.getName(), brokerAddress);
+
+        MqttConnectionOptions options = new MqttConnectionOptions();
+        options.setAutomaticReconnect(true);
+        options.setCleanStart(false);
+        options.setConnectionTimeout(10);
+
+        IMqttClient publisher;
+
+        if (topic.getStatus() == Status.ACTIVATED){
+            try {
+                publisher = new MqttClient(PROTOCOLE.concat(brokerAddress).concat(MQTT_PORT), topic.getName());
+
+                if (!publisher.isConnected()){
+                    publisher.connect(options);
+                }
+
+                log.info("end init client outgoing for topic {} on broker address {}", topic.getName(), brokerAddress);
+                return publisher;
+            } catch (MqttException e) {
+                log.error("connection failed for client {}", topic.getName());
+                throw new RuntimeException("connection failed for client ".concat(topic.getName()));
+            }
+        }else{
+            try {
+                publisher = new MqttClient(PROTOCOLE.concat(brokerAddress).concat(MQTT_PORT), topic.getName());
+
+                if (publisher.isConnected()){
+                    publisher.disconnect();
+                }
+
+                log.info("end disconnected client outgoing for topic {} on broker address {}", topic.getName(), brokerAddress);
+                return publisher;
+            } catch (MqttException e) {
+                log.error("disconnection failed for client {}", topic.getName());
+                throw new RuntimeException("disconnection failed for client ".concat(topic.getName()));
+            }
+        }
     }
 }

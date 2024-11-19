@@ -70,7 +70,7 @@ public class MqttConfiguration {
             .filter(topicDto -> topicDto.getStatus() == Status.ACTIVATED)
             .filter(topicDto -> topicDto.getType() == TopicType.OUT)
             .peek(topicDto -> log.info("init topic {}", topicDto.getName()))
-            .map(topicDto -> initClient(topicDto, address.get()))
+            .map(topicDto -> mqttService.initClient(topicDto, address.get()))
             .filter(Objects::nonNull)
             .forEach(iMqttClient -> applicationContext.registerBean(iMqttClient.getClientId(), IMqttClient.class, () -> iMqttClient ));
     }
@@ -97,24 +97,5 @@ public class MqttConfiguration {
         return IntegrationFlow.from(messageProducer)
             .handle(m -> mqttService.readMessage((Message<Object>) m))
             .get();
-    }
-    IMqttClient initClient(TopicDto topic, String brokerAddress){
-        log.info("start init client outgoing for topic {} on broker address {}", topic.getName(), brokerAddress);
-        MqttConnectionOptions options = new MqttConnectionOptions();
-        options.setAutomaticReconnect(true);
-        options.setCleanStart(false);
-        options.setConnectionTimeout(10);
-
-        IMqttClient publisher;
-        try {
-            publisher = new MqttClient("tcp://".concat(brokerAddress).concat(":1883"), topic.getName());
-            publisher.connect(options);
-            log.info("end init client outgoing for topic {} on broker address {}", topic.getName(), brokerAddress);
-            return publisher;
-        } catch (MqttException e) {
-            log.error("connection failed for client {}", topic.getName());
-        }
-
-        return null;
     }
 }

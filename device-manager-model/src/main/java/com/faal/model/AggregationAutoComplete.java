@@ -20,4 +20,5 @@ public class AggregationAutoComplete {
     String name;
     Status status;
     Object type;
+    String address;
 }

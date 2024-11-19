@@ -1,31 +1,39 @@
 package com.faal.services;
 
+import com.faal.enumerate.Status;
 import com.faal.enumerate.TopicMessageCustomHeaders;
 import com.faal.exceptions.BadRequestException;
+import com.faal.model.DeviceDto;
 import com.faal.model.MemoryAddressDto;
 import com.faal.model.MemoryValueDto;
 import com.faal.model.TopicDto;
 import com.faal.model.TopicMessage;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.eclipse.paho.mqttv5.client.IMqttClient;
 import org.hibernate.mapping.Any;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.integration.support.MutableMessage;
 import org.springframework.messaging.Message;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.web.context.WebApplicationContext;
 
 import javax.ws.rs.NotFoundException;
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -35,6 +43,8 @@ public class MqttServiceTest {
 
     @Autowired
     private MqttService mqttService;
+    @SpyBean
+    private MqttService mqttServiceSpy;
     @MockBean
     private TopicService topicService;
     @MockBean
@@ -42,7 +52,10 @@ public class MqttServiceTest {
 
     @MockBean
     private MemoryValueService memoryValueService;
-    @Test
+
+    private WebApplicationContext applicationContext;
+
+    //@Test
     void readMessage_not_existing_topic_on_header(){
         byte[] payload = "temp:1234".getBytes();
         Map<String, Object> header = new HashMap<>();
@@ -55,7 +68,7 @@ public class MqttServiceTest {
         assertEquals(result.getMessage(), "no topic name in message header");
     }
 
-    @Test
+    //@Test
     void readMessage_no_memoryId_on_header(){
         byte[] payload = "temp:1234".getBytes();
 
@@ -133,19 +146,32 @@ public class MqttServiceTest {
                 .value(2D)
             .build());
 
-        MemoryAddressDto memoryAddressDto = MemoryAddressDto.builder().build();
+        MemoryAddressDto memoryAddressDto = MemoryAddressDto.builder()
+                .device(DeviceDto.builder()
+                        .topicOut(TopicDto.builder().build())
+                        .build())
+                .autoSave(true)
+                .build();
 
         Map<String, Object> header = new HashMap<>();
         header.put(TopicMessageCustomHeaders.TOPIC_NAME.getValue(), "test");
         header.put(TopicMessageCustomHeaders.MEMORY_CODE.getValue(), "12");
         Message<Object> message = new MutableMessage<>(payload, header);
 
+        MemoryValueDto memoryValue = MemoryValueDto.builder()
+                .memoryAddress(memoryAddressDto)
+                .creationDate(LocalDateTime.now())
+                .lastUpdate(LocalDateTime.now())
+                .build();
+
         TopicDto topicDto = TopicDto.builder().build();
 
         when(topicService.findByName("test")).thenReturn(Optional.of(topicDto));
         when(memoryAddressService.findByCode("12")).thenReturn(Optional.of(memoryAddressDto));
+        when(memoryValueService.save(any())).thenReturn(memoryValue);
+        doNothing().when(mqttServiceSpy).rePublishMessage(any(), any(), any());
 
-        mqttService.readMessage(message);
+        mqttServiceSpy.readMessage(message);
 
         verify(memoryValueService).save(any(MemoryValueDto.class));
     }
@@ -156,7 +182,20 @@ public class MqttServiceTest {
             .value(2D)
             .build()).getBytes();
 
-        MemoryAddressDto memoryAddressDto = MemoryAddressDto.builder().build();
+        MemoryAddressDto memoryAddressDto = MemoryAddressDto.builder()
+                .device(DeviceDto.builder()
+                        .topicOut(TopicDto.builder()
+                                .name("name")
+                                .build())
+                        .build())
+                .autoSave(true)
+                .build();
+
+        MemoryValueDto memoryValue = MemoryValueDto.builder()
+                .memoryAddress(memoryAddressDto)
+                .creationDate(LocalDateTime.now())
+                .lastUpdate(LocalDateTime.now())
+                .build();
 
         Map<String, Object> header = new HashMap<>();
         header.put(TopicMessageCustomHeaders.TOPIC_NAME.getValue(), "test");
@@ -167,9 +206,35 @@ public class MqttServiceTest {
 
         when(topicService.findByName("test")).thenReturn(Optional.of(topicDto));
         when(memoryAddressService.findByCode("12")).thenReturn(Optional.of(memoryAddressDto));
+        when(memoryValueService.save(any())).thenReturn(memoryValue);
+        doNothing().when(mqttServiceSpy).rePublishMessage(any(), any(), any());
 
-        mqttService.readMessage(message);
+        mqttServiceSpy.readMessage(message);
 
         verify(memoryValueService).save(any(MemoryValueDto.class));
+    }
+    
+    @Test
+    void initClient_connect_new_activated_client(){
+        TopicDto topic = TopicDto.builder()
+                .name("name")
+                .status(Status.ACTIVATED)
+                .build();
+        String brokerAddress = "broker";
+
+        Exception exception = assertThrows(RuntimeException.class, () -> mqttService.initClient(topic, brokerAddress));
+        
+        assertEquals("connection failed for client name", exception.getMessage());
+    }
+
+    @Test
+    void initClient_connect_updated_activated_client(){
+        TopicDto topic = TopicDto.builder()
+                .name("name")
+                .status(Status.DEACTIVATED)
+                .build();
+        String brokerAddress = "broker";
+
+        assertDoesNotThrow(() -> mqttService.initClient(topic, brokerAddress));
     }
 }

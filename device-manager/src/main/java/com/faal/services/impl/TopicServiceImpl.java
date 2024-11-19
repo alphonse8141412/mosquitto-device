@@ -6,9 +6,11 @@ import com.faal.mappers.TopicMapper;
 import com.faal.model.AggregationAutoComplete;
 import com.faal.model.TopicDto;
 import com.faal.repositories.TopicRepository;
+import com.faal.services.MqttService;
 import com.faal.services.TopicService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -23,7 +25,6 @@ import java.util.Optional;
  */
 @Service
 @Transactional
-@RequiredArgsConstructor
 @Slf4j
 public class TopicServiceImpl implements TopicService {
 
@@ -31,6 +32,14 @@ public class TopicServiceImpl implements TopicService {
     private final TopicRepository topicRepository;
 
     private final TopicMapper topicMapper;
+
+    private final MqttService mqttService;
+
+    public TopicServiceImpl(TopicRepository topicRepository, TopicMapper topicMapper, @Lazy MqttService mqttService) {
+        this.topicRepository = topicRepository;
+        this.topicMapper = topicMapper;
+        this.mqttService = mqttService;
+    }
 
     @Override
     public TopicDto save(TopicDto topicDTO) {
@@ -40,6 +49,8 @@ public class TopicServiceImpl implements TopicService {
         topic.setStatus(Status.ACTIVATED);
 
         topicRepository.save(topic);
+
+        mqttService.initClient(topicDTO, topicDTO.getBroker().getAddress());
 
         return topicMapper.toDto(topic);
     }
@@ -52,6 +63,7 @@ public class TopicServiceImpl implements TopicService {
             .findById(topicDTO.getId())
             .map(existingTopic -> {
                 topicMapper.partialUpdate(existingTopic, topicDTO);
+                mqttService.initClient(topicDTO, topicDTO.getBroker().getAddress());
                 return existingTopic;
             })
             .map(topicRepository::save)
