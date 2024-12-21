@@ -1,7 +1,7 @@
 
 INSERT INTO public.jpa_sequences (seq_key, seq_value)
 	VALUES
-    ('device_type_id', 380);
+    ('device_type_id', 391);
 
 INSERT INTO public.device_type (device_type_id, name, description, creation_date, last_update)
 	VALUES
@@ -384,4 +384,14 @@ INSERT INTO public.device_type (device_type_id, name, description, creation_date
 (377, 'Thin-film thickness monitor', 'Thin-film thickness monitor', now(), now()),
 (378, 'Time-of-flight camera', 'Time-of-flight camera', now(), now()),
 (379, 'TriDAR, Triangulation and LIDAR Automated Rendezvous and Docking', 'TriDAR, Triangulation and LIDAR Automated Rendezvous and Docking', now(), now()),
-(380, 'Unattended Ground Sensors', 'Unattended Ground Sensors', now(), now());
+(380, 'Unattended Ground Sensors', 'Unattended Ground Sensors', now(), now()),
+(381, 'humidity sensor', 'humidity sensor', now(), now()),
+(383, 'proximity sensor', 'proximity sensor', now(), now()),
+(384, 'gyroscope sensor', 'gyroscope sensor', now(), now()),
+(385, 'optical sensor', 'optical sensor', now(), now()),
+(386, 'level sensor', 'level sensor', now(), now()),
+(387, 'position sensor', 'position sensor', now(), now()),
+(388, 'pressure sensor', 'pressure sensor', now(), now()),
+(389, 'ultra sonic sensor', 'ultra sonic sensor', now(), now()),
+(390, 'infrared sensor', 'infrared sensor', now(), now()),
+(391, 'temperature sensor', 'temperature sensor', now(), now());
