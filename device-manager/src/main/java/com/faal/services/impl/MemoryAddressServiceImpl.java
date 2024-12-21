@@ -9,12 +9,14 @@ import com.faal.repositories.MemoryAddressRepository;
 import com.faal.services.MemoryAddressService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Calendar;
 import java.util.List;
 import java.util.Optional;
 
@@ -37,6 +39,10 @@ public class MemoryAddressServiceImpl implements MemoryAddressService {
         log.info("Request to save MemoryAddress : {}", memoryAddressDTO);
 
         final MemoryAddressEntity memoryAddress = memoryAddressMapper.toEntity(memoryAddressDTO);
+
+        if (StringUtils.isEmpty(memoryAddress.getCode())){
+            memoryAddress.setCode(""+ Calendar.getInstance().getTimeInMillis());
+        }
 
         memoryAddressRepository.save(memoryAddress);
 

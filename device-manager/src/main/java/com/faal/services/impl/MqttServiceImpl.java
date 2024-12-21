@@ -13,7 +13,6 @@ import com.faal.services.MqttService;
 import com.faal.services.TopicService;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.querydsl.core.types.dsl.StringExpression;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.eclipse.paho.mqttv5.client.IMqttClient;
@@ -23,15 +22,11 @@ import org.eclipse.paho.mqttv5.common.MqttException;
 import org.eclipse.paho.mqttv5.common.MqttMessage;
 import org.eclipse.paho.mqttv5.common.packet.MqttProperties;
 import org.eclipse.paho.mqttv5.common.packet.UserProperty;
-import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.NoSuchBeanDefinitionException;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.support.BeanDefinitionRegistry;
-import org.springframework.beans.factory.support.DefaultListableBeanFactory;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.MessageHeaders;
 import org.springframework.stereotype.Service;
-import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.context.support.GenericWebApplicationContext;
 
 import javax.ws.rs.NotFoundException;
@@ -46,7 +41,7 @@ import java.util.Optional;
 public class MqttServiceImpl implements MqttService {
 
     private static final String MQTT_PORT = ":1883";
-    private static final String PROTOCOLE = "tcp://";
+    private static final String PROTOCOL = "tcp://";
     @Autowired
     private TopicService topicService;
     @Autowired
@@ -213,7 +208,7 @@ public class MqttServiceImpl implements MqttService {
 
             if (topic.getStatus() == Status.ACTIVATED){
 
-                IMqttClient iMqttClientNew = new MqttClient(PROTOCOLE.concat(brokerAddress).concat(MQTT_PORT), topic.getName());
+                IMqttClient iMqttClientNew = new MqttClient(PROTOCOL.concat(brokerAddress).concat(MQTT_PORT), topic.getName());
 
                 applicationContext.registerBean(iMqttClientNew.getClientId(), IMqttClient.class, () -> iMqttClientNew );
                 MqttConnectionOptions options = new MqttConnectionOptions();
