@@ -7,10 +7,8 @@ import com.faal.model.MemoryAddressDto;
 import com.faal.model.MemoryValueDto;
 import com.faal.model.TopicDto;
 import com.faal.model.TopicMessage;
-import com.faal.services.MemoryAddressService;
-import com.faal.services.MemoryValueService;
-import com.faal.services.MqttService;
-import com.faal.services.TopicService;
+import com.faal.scheduler.Constants;
+import com.faal.services.*;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
@@ -22,6 +20,7 @@ import org.eclipse.paho.mqttv5.common.MqttException;
 import org.eclipse.paho.mqttv5.common.MqttMessage;
 import org.eclipse.paho.mqttv5.common.packet.MqttProperties;
 import org.eclipse.paho.mqttv5.common.packet.UserProperty;
+import org.quartz.SchedulerException;
 import org.springframework.beans.factory.NoSuchBeanDefinitionException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.messaging.Message;
@@ -53,19 +52,21 @@ public class MqttServiceImpl implements MqttService {
     private GenericWebApplicationContext applicationContext;
     @Autowired
     private ObjectMapper objectMapper;
+    @Autowired
+    SchedulerService schedulerService;
 
     @Override
     public void readMessage(Message<Object> message) {
-        log.info("read message {}", message);
+
         MessageHeaders headers = message.getHeaders();
         String topicName = (String) headers.get(TopicMessageCustomHeaders.TOPIC_NAME.getValue());
         String memoryCode = (String) headers.get(TopicMessageCustomHeaders.MEMORY_CODE.getValue());
 
+        log.info("received message {} from topic {}", message, topicName);
+
         if(!isValid(topicName, memoryCode)){
             return;
         }
-
-        log.info("request to save topic {} on memory code {}", topicName, memoryCode);
 
         Optional<TopicDto> topic = topicService.findByName(topicName);
 
@@ -76,30 +77,45 @@ public class MqttServiceImpl implements MqttService {
 
             TopicMessage topicMessage = getPayload(message, topicName);
 
-            Optional<MemoryAddressDto> memoryAddress = memoryAddressService.findByCode(memoryCode);
+            Optional<MemoryAddressDto> optionalMemoryAddress = memoryAddressService.findByCode(memoryCode);
 
-            if (memoryAddress.isEmpty()){
+            if (optionalMemoryAddress.isEmpty()){
                 log.error("no memory address found for memory code {} from topic {}", memoryCode, topic);
                 throw new  NotFoundException("no memory address found for memory code " + memoryCode);
             }
 
+            MemoryAddressDto memoryAddressDto = optionalMemoryAddress.get();
+
             MemoryValueDto memoryValue = MemoryValueDto.builder()
-                .memoryAddress(memoryAddress.get())
+                .memoryAddress(memoryAddressDto)
                 .creationDate(LocalDateTime.now())
                 .lastUpdate(LocalDateTime.now())
                 .value(topicMessage.getValue())
                 .build();
 
-            log.info("memory value {} from topic {}", memoryValue, topic.get().getName());
 
-            if (memoryAddress.get().isAutoSave()){
+
+            if (memoryAddressDto.isAutoSave() && isItMomentToSave(memoryAddressDto.getCode())){
+                schedulerService.updateSavingStatus(Constants.DEVICE_VALUE_SAVING.getValue(), memoryAddressDto.getCode(), false);
+
                 memoryValue = memoryValueService.save(memoryValue);
-                log.info("saved memory value {} from topic {}", memoryValue, topic.get().getName());
+                log.info("saved memory from topic {}", topic.get().getName());
             }
 
-            TopicDto topicOut = memoryValue.getMemoryAddress().getDevice().getTopicOut();
+            TopicDto topicOut = memoryAddressDto.getDevice().getTopicOut();
             rePublishMessage(topicOut, memoryValue, topicName);
 
+        }
+    }
+
+    private boolean isItMomentToSave(String code) {
+
+        try {
+            Boolean isMoment = (Boolean) schedulerService.getJobMapValue(Constants.DEVICE_VALUE_SAVING, code, Constants.SAVE);
+            return isMoment != null && isMoment;
+        } catch (SchedulerException e) {
+            log.error("error getting value saving for memory address {}", code);
+            return false;
         }
     }
 
@@ -123,10 +139,10 @@ public class MqttServiceImpl implements MqttService {
         }
     }
 
-    private boolean isValid(Object topicName, Object memoryCode) {
+    private boolean isValid(String topicName, String memoryCode) {
         boolean isValid = true;
 
-        if (topicName == null){
+        if (StringUtils.isEmpty(topicName)){
             isValid = false;
             log.error("no topic name in message header");
         }
@@ -155,7 +171,7 @@ public class MqttServiceImpl implements MqttService {
 
             if (client.isConnected()){
                 client.publish(topicOut.getName(), getMessage(value, topicOut.getName()));
-                log.info("republish to topic {} with value {}", topicOut, value);
+                //log.info("republish to topic {} with value {}", topicOut, value);
             }
         } catch (MqttException | NoSuchBeanDefinitionException e) {
             log.error("client {} not found", inputTopic);

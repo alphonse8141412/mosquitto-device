@@ -6,6 +6,15 @@ module:
   name: device-manager
 
 spring:
+  quartz:
+    job-store-type: jdbc
+    properties:
+      org:
+        quartz:
+          jobStore:
+            driverDelegateClass: org.quartz.impl.jdbcjobstore.PostgreSQLDelegate
+          jdbc:
+            initialize-schema: never
   jackson:
     date-format: yyyy-MM-dd'T'HH:mm:ss.SSSXX
     sleuth:

@@ -33,6 +33,7 @@ public class MemoryAddressDto {
     private String address;
     private String description;
     private boolean autoSave;
+    private String savingCron;
     private DeviceDto device;
     private List<MemoryValueDto> memoryValues;
 }

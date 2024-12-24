@@ -3,13 +3,15 @@ package com.faal.services.impl;
 import com.faal.entities.MemoryAddressEntity;
 import com.faal.mappers.MemoryAddressMapper;
 import com.faal.model.AggregationAutoComplete;
-import com.faal.model.DeviceDto;
 import com.faal.model.MemoryAddressDto;
 import com.faal.repositories.MemoryAddressRepository;
+import com.faal.scheduler.Job;
 import com.faal.services.MemoryAddressService;
+import com.faal.services.SchedulerService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.quartz.SchedulerException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -29,14 +31,17 @@ import java.util.Optional;
 @Slf4j
 public class MemoryAddressServiceImpl implements MemoryAddressService {
 
+    private static final String GROUP_ID = "DEVICE_VALUE_SAVING";
 
     private final MemoryAddressRepository memoryAddressRepository;
 
     private final MemoryAddressMapper memoryAddressMapper;
 
+    private final SchedulerService schedulerService;
+
     @Override
-    public MemoryAddressDto save(MemoryAddressDto memoryAddressDTO) {
-        log.info("Request to save MemoryAddress : {}", memoryAddressDTO);
+    public MemoryAddressDto save(MemoryAddressDto memoryAddressDTO) throws SchedulerException {
+        log.info("Request to save memoryAddress : {}", memoryAddressDTO);
 
         final MemoryAddressEntity memoryAddress = memoryAddressMapper.toEntity(memoryAddressDTO);
 
@@ -46,14 +51,16 @@ public class MemoryAddressServiceImpl implements MemoryAddressService {
 
         memoryAddressRepository.save(memoryAddress);
 
+        scheduleValueSaving(memoryAddressDTO);
+
         return memoryAddressMapper.toDto(memoryAddress);
     }
 
     @Override
-    public Optional<MemoryAddressDto> partialUpdate(MemoryAddressDto memoryAddressDTO) {
-        log.info("Request to partially update MemoryAddress : {}", memoryAddressDTO);
+    public Optional<MemoryAddressDto> partialUpdate(MemoryAddressDto memoryAddressDTO) throws SchedulerException {
+        log.info("Request to partially update memoryAddress : {}", memoryAddressDTO);
 
-        return memoryAddressRepository
+        Optional<MemoryAddressDto> memoryAddressDto = memoryAddressRepository
             .findById(memoryAddressDTO.getId())
             .map(existingMemoryAddress -> {
                 memoryAddressMapper.partialUpdate(existingMemoryAddress, memoryAddressDTO);
@@ -61,6 +68,10 @@ public class MemoryAddressServiceImpl implements MemoryAddressService {
             })
             .map(memoryAddressRepository::save)
             .map(memoryAddressMapper::toDto);
+
+        scheduleValueSaving(memoryAddressDTO);
+
+        return memoryAddressDto;
     }
 
 
@@ -120,6 +131,20 @@ public class MemoryAddressServiceImpl implements MemoryAddressService {
                     ma.getName().equals(memoryAddressDto.getName()) ||
                     ma.getAddress().equals(memoryAddressDto.getAddress())
                 );
+
+    }
+
+    private void scheduleValueSaving(MemoryAddressDto memoryAddressDto) throws SchedulerException {
+
+        if (memoryAddressDto.isAutoSave()){
+            if (schedulerService.isJobExists(GROUP_ID, memoryAddressDto.getCode())){
+                schedulerService.updateScheduledJob(GROUP_ID, Job.class,memoryAddressDto.getCode(), memoryAddressDto.getSavingCron());
+            }else {
+                schedulerService.scheduleJob(GROUP_ID, Job.class, memoryAddressDto.getCode(), memoryAddressDto.getSavingCron());
+            }
+        }else if(schedulerService.isJobExists(GROUP_ID, memoryAddressDto.getCode())) {
+            schedulerService.unscheduleJob(GROUP_ID, memoryAddressDto.getCode());
+        }
 
     }
 }

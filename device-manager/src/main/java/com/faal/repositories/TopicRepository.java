@@ -15,5 +15,4 @@ public interface TopicRepository extends JpaRepository<TopicEntity, Long>, Query
 
     Optional<TopicEntity> findByName(String name);
 
-    //Optional<TopicEntity> findByDeviceId(Long deviceId);
 }

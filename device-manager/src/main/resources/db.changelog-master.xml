@@ -7,6 +7,8 @@
     http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd">
 
 
+    <include file="db/changelog/quartz-init.xml" />
+    <include file="db/changelog/quartz-reset.xml" />
     <include file="db/changelog/db.changelog-0.0.1.xml" />
     <include file="db/changelog/202406140810_added_entity_broker.xml" />
     <include file="db/changelog/202406140811_added_entity_device.xml" />

@@ -40,4 +40,9 @@
             </column>
         </createTable>
     </changeSet>
+    <changeSet id="202412231418" author="ibrahima.fall">
+        <addColumn tableName="memory_address">
+            <column name="saving_cron" type="text"/>
+        </addColumn>
+    </changeSet>
 </databaseChangeLog>

@@ -206,12 +206,13 @@ public class MemoryValueController {
                                                       @ApiParam(value = "creationDateEnd" , required = false) @RequestParam(value = "creationDateEnd", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime creationDateEnd,
                                                       @ApiParam(value = "lastUpdateStart" , required = false) @RequestParam(value = "lastUpdateStart", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime lastUpdateStart,
                                                       @ApiParam(value = "lastUpdateEnd" , required = false) @RequestParam(value = "lastUpdateEnd", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime lastUpdateEnd,
-                                                      @ApiParam(value = "memoryAddressId" , required = false) @RequestParam(value = "memoryAddressId", required = false) Long memoryAddressId,
+                                                      @ApiParam(value = "memoryAddress" , required = false) @RequestParam(value = "memoryAddress", required = false) String memoryAddress,
+                                                      @ApiParam(value = "memoryAddressName" , required = false) @RequestParam(value = "memoryAddressName", required = false) String memoryAddressName,
                                                       @ApiParam(value = "deviceId" , required = false) @RequestParam(value = "deviceId", required = false) Long deviceId,
                                                       Pageable pageable) {
 
         /* Getting deviceList */
-        return memoryValueService.readMemoryValueByFilters(valueStart, valueEnd, creationDateStart, creationDateEnd, lastUpdateStart, lastUpdateEnd, memoryAddressId, deviceId, pageable);
+        return memoryValueService.readMemoryValueByFilters(valueStart, valueEnd, creationDateStart, creationDateEnd, lastUpdateStart, lastUpdateEnd, memoryAddress, memoryAddressName, deviceId, pageable);
 
     }
 }

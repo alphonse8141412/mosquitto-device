@@ -13,6 +13,7 @@ import io.swagger.annotations.ApiParam;
 import io.swagger.annotations.ApiResponse;
 import io.swagger.annotations.ApiResponses;
 import lombok.extern.slf4j.Slf4j;
+import org.quartz.SchedulerException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -55,7 +56,7 @@ public class MemoryAddressController {
     @PostMapping(value = "/memory-address", consumes = "application/json")
     @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity createMemoryAddress(
-        @ApiParam(value = "MemoryAddress to create", required = true) @Valid @RequestBody MemoryAddressDto memoryAddress) {
+        @ApiParam(value = "MemoryAddress to create", required = true) @Valid @RequestBody MemoryAddressDto memoryAddress) throws SchedulerException {
 
         log.info("request to create memory address {}", memoryAddress);
         if (memoryAddress.getId() != null){
@@ -141,7 +142,7 @@ public class MemoryAddressController {
     public ResponseEntity<MemoryAddressDto> updateMemoryAddress(
         @ApiParam(value = "MemoryAddress identifier to update", required = true) @PathVariable("memoryAddressId") Long memoryAddressId,
         @Valid
-        @ApiParam(value = "MemoryAddress to update", required = true) @RequestBody MemoryAddressDto memoryAddress) {
+        @ApiParam(value = "MemoryAddress to update", required = true) @RequestBody MemoryAddressDto memoryAddress) throws SchedulerException {
 
         log.info("updateMemoryAddress start - memoryAddress: {}", memoryAddress);
 

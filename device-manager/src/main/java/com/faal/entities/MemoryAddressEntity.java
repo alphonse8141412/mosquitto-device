@@ -59,6 +59,8 @@ public class MemoryAddressEntity {
     private String description;
     @Column(name = "auto_save")
     private boolean autoSave;
+    @Column(name = "saving_cron")
+    private String savingCron;
     @ManyToOne()
     @JoinColumn(name = "device_id")
     private DeviceEntity device;

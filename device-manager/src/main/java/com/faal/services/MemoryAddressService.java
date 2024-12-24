@@ -2,6 +2,7 @@ package com.faal.services;
 
 import com.faal.model.AggregationAutoComplete;
 import com.faal.model.MemoryAddressDto;
+import org.quartz.SchedulerException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -19,7 +20,7 @@ public interface MemoryAddressService {
      * @param memoryAddress the entity to save.
      * @return the persisted entity.
      */
-    MemoryAddressDto save(MemoryAddressDto memoryAddress);
+    MemoryAddressDto save(MemoryAddressDto memoryAddress) throws SchedulerException;
 
     /**
      * Partially updates a memoryAddress.
@@ -27,7 +28,7 @@ public interface MemoryAddressService {
      * @param memoryAddress the entity to update partially.
      * @return the persisted entity.
      */
-    Optional<MemoryAddressDto> partialUpdate(MemoryAddressDto memoryAddress);
+    Optional<MemoryAddressDto> partialUpdate(MemoryAddressDto memoryAddress) throws SchedulerException;
 
     /**
      * Get all the memoryAddresss.
