@@ -145,11 +145,11 @@ public class TopicController {
         topic.setId(topicId);
 
         /* Updating topic */
-        Optional<TopicDto> response = topicService.partialUpdate(topic);
+        TopicDto response = topicService.save(topic);
 
         log.info("updateTopic end ok - topicId: {}", topic.getId());
 
-        return ResponseEntity.ok(response.orElse(null));
+        return ResponseEntity.ok(response);
     }
 
     @ApiOperation(value = "Delete a topic", notes = "Delete the topic in the module and the IAM if no one use it")

@@ -58,6 +58,6 @@ public class BrokerEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "status")
     private Status status;
-    @OneToMany(mappedBy = "broker", cascade = CascadeType.MERGE)
+    @OneToMany(mappedBy = "broker")
     private List<TopicEntity> topics;
 }
