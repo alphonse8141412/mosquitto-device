@@ -45,4 +45,10 @@
             <column name="saving_cron" type="text"/>
         </addColumn>
     </changeSet>
+    <changeSet id="202412291000" author="ibrahima.fall">
+        <addColumn tableName="memory_address">
+            <column name="sampling_rate" type="bigint"/>
+            <column name="realtime_values_to_maintain" type="bigint"/>
+        </addColumn>
+    </changeSet>
 </databaseChangeLog>

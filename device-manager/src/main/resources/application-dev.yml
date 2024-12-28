@@ -68,3 +68,5 @@ management:
     tags:
       pod: ${hostname}
       service: ${spring.application.name}
+
+generateMockMemory: false

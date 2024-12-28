@@ -34,6 +34,8 @@ public class MemoryAddressDto {
     private String description;
     private boolean autoSave;
     private String savingCron;
+    private Integer samplingRate;
+    private Integer realtimeValuesToMaintain;//number of value to maintain for this the memory realtime map values
     private DeviceDto device;
     private List<MemoryValueDto> memoryValues;
 }

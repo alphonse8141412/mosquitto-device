@@ -51,7 +51,7 @@ public class TopicServiceImpl implements TopicService {
         topicRepository.save(topic);
 
         if (topicDTO.getBroker() != null){
-            mqttService.initClient(topicDTO, topicDTO.getBroker().getAddress());
+            mqttService.updateInAndOutGoingClient(topicDTO, topicDTO.getBroker().getAddress());
         }
 
         return topicMapper.toDto(topic);
@@ -70,7 +70,7 @@ public class TopicServiceImpl implements TopicService {
             .map(topicRepository::save)
             .map(topicEntity -> {
                 if (topicDTO.getBroker() != null){
-                    mqttService.initClient(topicDTO, topicDTO.getBroker().getAddress());
+                    mqttService.updateInAndOutGoingClient(topicDTO, topicDTO.getBroker().getAddress());
                 }
                 return topicEntity;
             })

@@ -244,6 +244,10 @@ public class QuartzServiceImpl implements SchedulerService {
     @Override
     public Object getJobMapValue(Constants group, String jobId, Constants param) throws SchedulerException {
         JobDetail jobDetail = scheduler.getJobDetail(getJobKey(group.getValue(), jobId));
+
+        if (jobDetail == null)
+            return false;
+
         JobDataMap jobDataMap = jobDetail.getJobDataMap() ;
 
         return jobDataMap.get(param.getValue());

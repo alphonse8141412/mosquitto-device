@@ -57,4 +57,5 @@ public interface DeviceService {
     List<AggregationAutoComplete> readDevicesAutocomplete();
 
     Page<DeviceDto> readDevicesByFilters(String name, String code, LocalDateTime creationDateStart, LocalDateTime creationDateEnd, LocalDateTime lastUpdateStart, LocalDateTime lastUpdateEnd, String ipAddress, String serialAddress, String model, String producer, DeviceStatus status, String location, List<Long> memoryAddress, Long topicIn, Long topicOut, String deviceType, Pageable pageable);
+    DeviceDto findByTopicName(String name);
 }

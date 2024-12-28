@@ -100,4 +100,9 @@ public class DeviceServiceImpl implements DeviceService {
     public Page<DeviceDto> readDevicesByFilters(String name, String code, LocalDateTime creationDateStart, LocalDateTime creationDateEnd, LocalDateTime lastUpdateStart, LocalDateTime lastUpdateEnd, String ipAddress, String serialAddress, String model, String producer, DeviceStatus status, String location, List<Long> memoryAddress, Long topicIn, Long topicOut, String deviceType, Pageable pageable) {
         return deviceRepository.readDevicesByFilters(name, code, creationDateStart, creationDateEnd, lastUpdateStart, lastUpdateEnd, ipAddress, serialAddress, model, producer, status, location, memoryAddress, topicIn, topicOut, deviceType, pageable).map(deviceMapper::toDto);
     }
+
+    @Override
+    public DeviceDto findByTopicName(String name) {
+        return deviceRepository.findByTopicInNameOrTopicOutName(name, name).map(deviceMapper::toDto).orElse(null);
+    }
 }

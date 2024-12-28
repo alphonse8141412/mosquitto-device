@@ -61,6 +61,10 @@ public class MemoryAddressEntity {
     private boolean autoSave;
     @Column(name = "saving_cron")
     private String savingCron;
+    @Column(name = "sampling_rate")
+    private Long samplingRate;
+    @Column(name = "realtime_values_to_maintain")
+    private Long realtimeValuesToMaintain;
     @ManyToOne()
     @JoinColumn(name = "device_id")
     private DeviceEntity device;

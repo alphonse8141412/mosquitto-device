@@ -2,6 +2,7 @@ package com.faal.services;
 
 import com.faal.enumerate.Status;
 import com.faal.enumerate.TopicMessageCustomHeaders;
+import com.faal.enumerate.TopicType;
 import com.faal.exceptions.BadRequestException;
 import com.faal.model.DeviceDto;
 import com.faal.model.MemoryAddressDto;
@@ -19,6 +20,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.boot.test.mock.mockito.SpyBean;
+import org.springframework.integration.dsl.IntegrationFlow;
+import org.springframework.integration.dsl.context.IntegrationFlowContext;
+import org.springframework.integration.dsl.context.StandardIntegrationFlowContext;
 import org.springframework.integration.support.MutableMessage;
 import org.springframework.messaging.Message;
 import org.springframework.test.context.ActiveProfiles;
@@ -36,9 +40,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -56,23 +58,26 @@ public class MqttServiceTest {
     SchedulerService schedulerService;
     @MockBean
     private MemoryValueService memoryValueService;
+    @MockBean
+    private DeviceService deviceService;
+    @SpyBean
+    private IntegrationFlowContext flowContext;
 
     private WebApplicationContext applicationContext;
 
-    //@Test
+    @Test
     void readMessage_not_existing_topic_on_header(){
         byte[] payload = "temp:1234".getBytes();
         Map<String, Object> header = new HashMap<>();
         header.put(TopicMessageCustomHeaders.MEMORY_CODE.getValue(), "12");
         Message<Object> message = new MutableMessage<>(payload, header);
 
-        RuntimeException result =  assertThrows(RuntimeException.class, () -> mqttService.readMessage(message));
+        mqttService.readMessage(message);
 
-        assertTrue(result instanceof BadRequestException);
-        assertEquals(result.getMessage(), "no topic name in message header");
+        verify(topicService, times(0)).findByName(anyString());
     }
 
-    //@Test
+    @Test
     void readMessage_no_memoryId_on_header(){
         byte[] payload = "temp:1234".getBytes();
 
@@ -80,10 +85,9 @@ public class MqttServiceTest {
         header.put(TopicMessageCustomHeaders.TOPIC_NAME.getValue(), "test");
         Message<Object> message = new MutableMessage<>(payload, header);
 
-        RuntimeException result =  assertThrows(RuntimeException.class, () -> mqttService.readMessage(message));
+        mqttService.readMessage(message);
 
-        assertTrue(result instanceof BadRequestException);
-        assertEquals( "no memory code in message header for existing topic test", result.getMessage());
+        verify(topicService, times(0)).findByName(anyString());
     }
 
     @Test
@@ -243,5 +247,87 @@ public class MqttServiceTest {
         String brokerAddress = "broker";
 
         assertDoesNotThrow(() -> mqttService.initClient(topic, brokerAddress));
+    }
+
+    @Test
+    void initIntegrationFlowContext_updated_deactivated_client(){
+        TopicDto topic = TopicDto.builder()
+                .name("name")
+                .status(Status.DEACTIVATED)
+                .build();
+
+        String brokerAddress = "broker";
+
+        assertDoesNotThrow(() -> mqttService.initIntegrationFlowContext(topic, brokerAddress));
+    }
+
+    @Test
+    void initIntegrationFlowContext_updated_activated_client(){
+        TopicDto topic = TopicDto.builder()
+                .name("name")
+                .status(Status.ACTIVATED)
+                .build();
+
+        String brokerAddress = "broker";
+
+        StandardIntegrationFlowContext.StandardIntegrationFlowRegistrationBuilder integrationFlowRegistrationBuilder = mock(StandardIntegrationFlowContext.StandardIntegrationFlowRegistrationBuilder.class);
+
+        doReturn(integrationFlowRegistrationBuilder).when(flowContext).registration(any());
+        when(integrationFlowRegistrationBuilder.autoStartup(true)).thenReturn(integrationFlowRegistrationBuilder);
+        when(integrationFlowRegistrationBuilder.id(anyString())).thenReturn(integrationFlowRegistrationBuilder);
+
+        mqttService.initIntegrationFlowContext(topic, brokerAddress);
+
+        verify(flowContext, atLeastOnce()).registration(any());
+    }
+
+    @Test
+    void updateInAndOutGoingClient_outoingTopic(){
+        TopicDto topicDto = TopicDto.builder()
+                .name("test")
+                .type(TopicType.IN)
+                .build();
+
+        TopicDto topicOut = TopicDto.builder()
+                .name("testOut")
+                .type(TopicType.OUT)
+                .build();
+
+        DeviceDto deviceDto = DeviceDto.builder()
+                .topicIn(topicDto)
+                .topicOut(topicOut)
+                .build();
+
+        when(deviceService.findByTopicName(topicOut.getName())).thenReturn(deviceDto);
+
+        mqttService.updateInAndOutGoingClient(topicOut, "address");
+
+        verify(deviceService, times(0)).findByTopicName(topicDto.getName());
+        verify(deviceService).findByTopicName(topicOut.getName());
+    }
+
+    @Test
+    void updateInAndOutGoingClient_ingoingTopic(){
+        TopicDto topicDto = TopicDto.builder()
+                .name("testIn")
+                .type(TopicType.IN)
+                .build();
+
+        TopicDto topicOut = TopicDto.builder()
+                .name("test")
+                .type(TopicType.OUT)
+                .build();
+
+        DeviceDto deviceDto = DeviceDto.builder()
+                .topicIn(topicDto)
+                .topicOut(topicOut)
+                .build();
+
+        when(deviceService.findByTopicName(topicDto.getName())).thenReturn(deviceDto);
+
+        mqttService.updateInAndOutGoingClient(topicDto, "address");
+
+        verify(deviceService,times(0)).findByTopicName(topicOut.getName());
+        verify(deviceService).findByTopicName(topicDto.getName());
     }
 }
