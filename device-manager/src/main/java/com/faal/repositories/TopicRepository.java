@@ -15,4 +15,5 @@ public interface TopicRepository extends JpaRepository<TopicEntity, Long>, Query
 
     Optional<TopicEntity> findByName(String name);
 
+    boolean existsByName(String name);
 }

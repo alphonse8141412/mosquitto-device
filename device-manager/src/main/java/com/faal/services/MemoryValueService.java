@@ -1,12 +1,15 @@
 package com.faal.services;
 
-import com.faal.model.AggregationAutoComplete;
+import com.faal.model.ProjectionModel;
 import com.faal.model.MemoryValueDto;
+import com.faal.model.MemoryValueSocketRequestParams;
+import org.apache.commons.collections4.queue.CircularFifoQueue;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -53,7 +56,9 @@ public interface MemoryValueService {
 
     Long count();
 
-    List<AggregationAutoComplete> readMemoryValuesAutocomplete();
+    List<ProjectionModel> readMemoryValuesAutocomplete(LocalDateTime creationStart, LocalDateTime creationEnd, List<String> memoryAddressCode, List<String> memoryAddressName, Long deviceId);
 
-    Page<MemoryValueDto> readMemoryValueByFilters(Double valueStart, Double valueEnd, LocalDateTime creationUpdateStart, LocalDateTime creationUpdateEnd, LocalDateTime lastUpdateStart, LocalDateTime lastUpdateEnd, String memoryAddressCode, String memoryAddressName, Long deviceId, Pageable pageable);
+    Page<MemoryValueDto> readMemoryValueByFilters(Double valueStart, Double valueEnd, LocalDateTime creationUpdateStart, LocalDateTime creationUpdateEnd, LocalDateTime lastUpdateStart, LocalDateTime lastUpdateEnd, List<String> memoryAddressCode, List<String> memoryAddressName, Long deviceId, Pageable pageable);
+
+    Map<String, Object> generateRealtimeValues(String code, MemoryValueSocketRequestParams params, Map<String, CircularFifoQueue<MemoryValueDto>> realtimeMemoryValueFromTopics);
 }

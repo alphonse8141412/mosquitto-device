@@ -10,6 +10,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 public class MemoryValueRepositoryImpl implements MemoryValueRepositoryCustom {
 
@@ -17,7 +18,7 @@ public class MemoryValueRepositoryImpl implements MemoryValueRepositoryCustom {
     private EntityManager entityManager;
 
     @Override
-    public Page<MemoryValueEntity> readMemoryValueByFilters(Double valueStart, Double valueEnd, LocalDateTime creationUpdateStart, LocalDateTime creationUpdateEnd, LocalDateTime lastUpdateStart, LocalDateTime lastUpdateEnd, String memoryAddress, String memoryAddressName, Long deviceId, Pageable pageable) {
+    public Page<MemoryValueEntity> readMemoryValueByFilters(Double valueStart, Double valueEnd, LocalDateTime creationDateStart, LocalDateTime creationDateEnd, LocalDateTime lastUpdateStart, LocalDateTime lastUpdateEnd, List<String> memoryAddressCode, List<String> memoryAddressName, Long deviceId, Pageable pageable) {
         BooleanBuilder builder = new BooleanBuilder();
         QMemoryValueEntity qMemoryValueEntity = QMemoryValueEntity.memoryValueEntity;
 
@@ -29,12 +30,12 @@ public class MemoryValueRepositoryImpl implements MemoryValueRepositoryCustom {
             builder.and(qMemoryValueEntity.value.eq(valueEnd));
         }
 
-        if(creationUpdateStart != null){
-            builder.and(qMemoryValueEntity.creationDate.goe(creationUpdateStart));
+        if(creationDateStart != null){
+            builder.and(qMemoryValueEntity.creationDate.goe(creationDateStart));
         }
 
-        if(creationUpdateEnd != null){
-            builder.and(qMemoryValueEntity.creationDate.loe(creationUpdateEnd));
+        if(creationDateEnd != null){
+            builder.and(qMemoryValueEntity.creationDate.loe(creationDateEnd));
         }
 
         if(lastUpdateStart != null){
@@ -45,12 +46,12 @@ public class MemoryValueRepositoryImpl implements MemoryValueRepositoryCustom {
             builder.and(qMemoryValueEntity.lastUpdate.loe(lastUpdateEnd));
         }
 
-        if(memoryAddress != null){
-            builder.and(qMemoryValueEntity.memoryAddress.address.eq(memoryAddress));
+        if(memoryAddressCode != null && !memoryAddressCode.isEmpty()){
+            builder.and(qMemoryValueEntity.memoryAddress.code.in(memoryAddressCode));
         }
 
-        if(memoryAddressName != null){
-            builder.and(qMemoryValueEntity.memoryAddress.name.eq(memoryAddressName));
+        if(memoryAddressName != null && !memoryAddressName.isEmpty()){
+            builder.and(qMemoryValueEntity.memoryAddress.name.in(memoryAddressName));
         }
 
         if (deviceId != null){

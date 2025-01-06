@@ -1,6 +1,6 @@
 package com.faal.services;
 
-import com.faal.model.AggregationAutoComplete;
+import com.faal.model.ProjectionModel;
 import com.faal.model.DeviceTypeDto;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -53,7 +53,7 @@ public interface DeviceTypeService {
 
     Long count();
 
-    List<AggregationAutoComplete> readDeviceTypesAutocomplete();
+    List<ProjectionModel> readDeviceTypesAutocomplete();
 
     Page<DeviceTypeDto> readDeviceTypesByFilters(String name, LocalDateTime creationDateStart, LocalDateTime creationDateEnd, LocalDateTime lastUpdateStart, LocalDateTime lastUpdateEnd, Pageable pageable);
 

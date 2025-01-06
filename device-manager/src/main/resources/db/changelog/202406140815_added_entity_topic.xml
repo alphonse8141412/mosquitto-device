@@ -41,4 +41,9 @@
             <column name="topic_type" type="text"/>
         </createTable>
     </changeSet>
+    <changeSet id="202405012029" author="ibrahima.fall">
+        <createIndex indexName="topic_index_1" tableName="topic">
+            <column name="name"/>
+        </createIndex>
+    </changeSet>
 </databaseChangeLog>

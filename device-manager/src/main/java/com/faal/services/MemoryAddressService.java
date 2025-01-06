@@ -1,6 +1,6 @@
 package com.faal.services;
 
-import com.faal.model.AggregationAutoComplete;
+import com.faal.model.ProjectionModel;
 import com.faal.model.MemoryAddressDto;
 import org.quartz.SchedulerException;
 import org.springframework.data.domain.Page;
@@ -54,12 +54,12 @@ public interface MemoryAddressService {
 
     Long count();
 
-    List<AggregationAutoComplete> readMemoryAddresssAutocomplete();
+    List<ProjectionModel> readMemoryAddresssAutocomplete();
 
     Page<MemoryAddressDto> readMemoryAddressByFilters(String name, String address, LocalDateTime creationDateStart, LocalDateTime creationDateEnd, LocalDateTime lastUpdateStart, LocalDateTime lastUpdateEnd, Long deviceId, Pageable pageable);
 
     Optional<MemoryAddressDto> findByCode(String code);
     List<MemoryAddressDto> findByDeviceId(Long code);
 
-    boolean isValid(MemoryAddressDto memoryAddress);
+    void validate(MemoryAddressDto ma, boolean isUpdate);
 }

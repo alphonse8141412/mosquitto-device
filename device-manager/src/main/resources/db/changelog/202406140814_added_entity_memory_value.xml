@@ -28,4 +28,12 @@
             </column>
         </createTable>
     </changeSet>
+
+    <changeSet id="202405012029" author="ibrahima.fall">
+        <createIndex indexName="memory_value_index_1" tableName="memory_value">
+            <column name="memory_address_id"/>
+            <column name="creation_date"/>
+            <column name="memory_value_id"/>
+        </createIndex>
+    </changeSet>
 </databaseChangeLog>

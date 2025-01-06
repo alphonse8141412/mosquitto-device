@@ -2,8 +2,7 @@ package com.faal.controller;
 
 import com.faal.annotations.F40gdaGatewayApi;
 import com.faal.exceptions.BadRequestHttpException;
-import com.faal.model.AggregationAutoComplete;
-import com.faal.model.MemoryAddressDto;
+import com.faal.model.ProjectionModel;
 import com.faal.model.MemoryValueDto;
 import com.faal.services.MemoryValueService;
 import io.swagger.annotations.Api;
@@ -182,9 +181,16 @@ public class MemoryValueController {
     @GetMapping(value = "/memory-value/autocomplete", produces = "application/json")
     @ResponseStatus(HttpStatus.OK)
     @F40gdaGatewayApi
-    public List<AggregationAutoComplete> readMemoryValueAutocomplete() {
+    public List<ProjectionModel> readMemoryValueAutocomplete(@ApiParam(value = "creationDateStart" , required = false) @RequestParam(value = "creationDateStart", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime creationDateStart,
+                                                             @ApiParam(value = "creationDateEnd" , required = false) @RequestParam(value = "creationDateEnd", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime creationDateEnd,
+                                                             @ApiParam(value = "lastUpdateStart" , required = false) @RequestParam(value = "lastUpdateStart", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime lastUpdateStart,
+                                                             @ApiParam(value = "lastUpdateEnd" , required = false) @RequestParam(value = "lastUpdateEnd", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime lastUpdateEnd,
+                                                             @ApiParam(value = "memoryAddressCode" , required = false) @RequestParam(value = "memoryAddressCode", required = false) List<String> memoryAddressCode,
+                                                             @ApiParam(value = "memoryAddressName" , required = false) @RequestParam(value = "memoryAddressName", required = false) List<String> memoryAddressName,
+                                                             @ApiParam(value = "deviceId" , required = false) @RequestParam(value = "deviceId", required = false) Long deviceId
+                                                                     ) {
 
-        return memoryValueService.readMemoryValuesAutocomplete();
+        return memoryValueService.readMemoryValuesAutocomplete(creationDateStart, creationDateEnd, memoryAddressCode, memoryAddressName, deviceId);
     }
 
     @ApiOperation(value = "Read paginated value by filters")
@@ -206,13 +212,13 @@ public class MemoryValueController {
                                                       @ApiParam(value = "creationDateEnd" , required = false) @RequestParam(value = "creationDateEnd", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime creationDateEnd,
                                                       @ApiParam(value = "lastUpdateStart" , required = false) @RequestParam(value = "lastUpdateStart", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime lastUpdateStart,
                                                       @ApiParam(value = "lastUpdateEnd" , required = false) @RequestParam(value = "lastUpdateEnd", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime lastUpdateEnd,
-                                                      @ApiParam(value = "memoryAddress" , required = false) @RequestParam(value = "memoryAddress", required = false) String memoryAddress,
-                                                      @ApiParam(value = "memoryAddressName" , required = false) @RequestParam(value = "memoryAddressName", required = false) String memoryAddressName,
+                                                      @ApiParam(value = "memoryAddressCode" , required = false) @RequestParam(value = "memoryAddressCode", required = false) List<String> memoryAddressCode,
+                                                      @ApiParam(value = "memoryAddressName" , required = false) @RequestParam(value = "memoryAddressName", required = false) List<String> memoryAddressName,
                                                       @ApiParam(value = "deviceId" , required = false) @RequestParam(value = "deviceId", required = false) Long deviceId,
                                                       Pageable pageable) {
 
         /* Getting deviceList */
-        return memoryValueService.readMemoryValueByFilters(valueStart, valueEnd, creationDateStart, creationDateEnd, lastUpdateStart, lastUpdateEnd, memoryAddress, memoryAddressName, deviceId, pageable);
+        return memoryValueService.readMemoryValueByFilters(valueStart, valueEnd, creationDateStart, creationDateEnd, lastUpdateStart, lastUpdateEnd, memoryAddressCode, memoryAddressName, deviceId, pageable);
 
     }
 }

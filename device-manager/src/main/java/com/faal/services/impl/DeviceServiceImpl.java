@@ -3,7 +3,7 @@ package com.faal.services.impl;
 import com.faal.entities.DeviceEntity;
 import com.faal.enumerate.DeviceStatus;
 import com.faal.mappers.DeviceMapper;
-import com.faal.model.AggregationAutoComplete;
+import com.faal.model.ProjectionModel;
 import com.faal.model.DeviceDto;
 import com.faal.repositories.DeviceRepository;
 import com.faal.services.DeviceService;
@@ -92,7 +92,7 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     @Override
-    public List<AggregationAutoComplete> readDevicesAutocomplete() {
+    public List<ProjectionModel> readDevicesAutocomplete() {
         return findAll(Pageable.ofSize(Integer.MAX_VALUE)).map(deviceMapper::toAggregationAutoComplete).getContent();
     }
 

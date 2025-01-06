@@ -34,3 +34,5 @@ management:
     export:
       statsd:
         enabled: false
+
+maxRealtimeValuesToMaintain: 5000

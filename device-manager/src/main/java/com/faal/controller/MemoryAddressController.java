@@ -2,7 +2,7 @@ package com.faal.controller;
 
 import com.faal.annotations.F40gdaGatewayApi;
 import com.faal.exceptions.BadRequestHttpException;
-import com.faal.model.AggregationAutoComplete;
+import com.faal.model.ProjectionModel;
 import com.faal.model.MemoryAddressDto;
 import com.faal.services.MemoryAddressService;
 import io.swagger.annotations.Api;
@@ -63,12 +63,8 @@ public class MemoryAddressController {
             return updateMemoryAddress(memoryAddress.getId(), memoryAddress);
         }
 
-        if (!memoryAddressService.isValid(memoryAddress)){
-            log.error("memory exists {}", memoryAddress);
-            throw new BadRequestHttpException("memory exists");
-        }
-
         try{
+            memoryAddressService.validate(memoryAddress, false);
             memoryAddress = memoryAddressService.save(memoryAddress);
         }catch (BadRequestHttpException e){
             log.error("creating memoryAddress {}, error {}", memoryAddress, e.getMessage());
@@ -139,7 +135,7 @@ public class MemoryAddressController {
     @PutMapping(value = "/memory-address/{memoryAddressId}", consumes = "application/json")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @F40gdaGatewayApi
-    public ResponseEntity<MemoryAddressDto> updateMemoryAddress(
+    public ResponseEntity<Object> updateMemoryAddress(
         @ApiParam(value = "MemoryAddress identifier to update", required = true) @PathVariable("memoryAddressId") Long memoryAddressId,
         @Valid
         @ApiParam(value = "MemoryAddress to update", required = true) @RequestBody MemoryAddressDto memoryAddress) throws SchedulerException {
@@ -149,8 +145,15 @@ public class MemoryAddressController {
         /* Setting memoryAddress ID */
         memoryAddress.setId(memoryAddressId);
 
-        /* Updating memoryAddress */
-        Optional<MemoryAddressDto> response = memoryAddressService.partialUpdate(memoryAddress);
+        Optional<MemoryAddressDto> response;
+        try{
+            memoryAddressService.validate(memoryAddress, true);
+            /* Updating memoryAddress */
+            response = memoryAddressService.partialUpdate(memoryAddress);
+        }catch (BadRequestHttpException e){
+            log.error("updating memoryAddress {}, error {}", memoryAddress, e.getMessage());
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
+        }
 
         log.info("updateMemoryAddress end ok - memoryAddressId: {}", memoryAddress.getId());
 
@@ -186,7 +189,7 @@ public class MemoryAddressController {
     @GetMapping(value = "/memory-address/autocomplete", produces = "application/json")
     @ResponseStatus(HttpStatus.OK)
     @F40gdaGatewayApi
-    public List<AggregationAutoComplete> readMemoryAddressAutocomplete() {
+    public List<ProjectionModel> readMemoryAddressAutocomplete() {
 
         return memoryAddressService.readMemoryAddresssAutocomplete();
     }

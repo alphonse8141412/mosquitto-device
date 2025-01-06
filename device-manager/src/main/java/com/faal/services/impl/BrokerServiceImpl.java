@@ -3,7 +3,7 @@ package com.faal.services.impl;
 import com.faal.entities.BrokerEntity;
 import com.faal.entities.DeviceEntity;
 import com.faal.mappers.BrokerMapper;
-import com.faal.model.AggregationAutoComplete;
+import com.faal.model.ProjectionModel;
 import com.faal.model.BrokerDto;
 import com.faal.repositories.BrokerRepository;
 import com.faal.services.BrokerService;
@@ -93,7 +93,7 @@ public class BrokerServiceImpl implements BrokerService {
     }
 
     @Override
-    public List<AggregationAutoComplete> readBrokersAutocomplete() {
+    public List<ProjectionModel> readBrokersAutocomplete() {
         return findAll(Pageable.ofSize(Integer.MAX_VALUE)).map(brokerMapper::toAggregationAutoComplete).getContent();
     }
 

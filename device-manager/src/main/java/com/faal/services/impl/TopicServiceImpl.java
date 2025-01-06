@@ -3,12 +3,11 @@ package com.faal.services.impl;
 import com.faal.entities.TopicEntity;
 import com.faal.enumerate.Status;
 import com.faal.mappers.TopicMapper;
-import com.faal.model.AggregationAutoComplete;
+import com.faal.model.ProjectionModel;
 import com.faal.model.TopicDto;
 import com.faal.repositories.TopicRepository;
 import com.faal.services.MqttService;
 import com.faal.services.TopicService;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
@@ -104,7 +103,7 @@ public class TopicServiceImpl implements TopicService {
     }
 
     @Override
-    public List<AggregationAutoComplete> readTopicsAutocomplete() {
+    public List<ProjectionModel> readTopicsAutocomplete() {
         return findAll(Pageable.ofSize(Integer.MAX_VALUE)).map(topicMapper::toAggregationAutoComplete).getContent();
     }
 
@@ -119,7 +118,7 @@ public class TopicServiceImpl implements TopicService {
     }
 
     @Override
-    public Optional<TopicDto> findByDeviceId(Long deviceId) {
-        return null; //topicRepository.findByDeviceId(deviceId).map(topicMapper::toDto);
+    public boolean existsByName(String name) {
+        return topicRepository.existsByName(name);
     }
 }

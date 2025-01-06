@@ -17,13 +17,11 @@ spring:
     password: Xdsu3cvXtczNRmVD
     testWhileIdle: true
     validationQuery: SELECT 1
-    # configuration for Spring Boot 2 which use Hikari implementation
     hikari:
-      maximumPoolSize: 3
-      connectionTimeout: 10000
-    # configuration for Spring Boot 1.5 for Dijon which use tomcat implementation
+      maximumPoolSize: 20
+      connectionTimeout: 100000
     tomcat:
-      maxActive: 5
+      maxActive: 20
       maxIdle: 10
       minIdle: 2
       initialSize: 2
@@ -70,3 +68,4 @@ management:
       service: ${spring.application.name}
 
 generateMockMemory: false
+maxRealtimeValuesToMaintain: 5000

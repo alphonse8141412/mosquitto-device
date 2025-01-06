@@ -1,40 +1,23 @@
 package com.faal.services;
 
-import com.faal.entities.MemoryAddressEntity;
-import com.faal.enumerate.TopicMessageCustomHeaders;
-import com.faal.exceptions.BadRequestException;
+import com.faal.exceptions.BadRequestHttpException;
 import com.faal.mappers.MemoryAddressMapper;
 import com.faal.model.DeviceDto;
 import com.faal.model.MemoryAddressDto;
-import com.faal.model.MemoryValueDto;
-import com.faal.model.TopicDto;
-import com.faal.model.TopicMessage;
 import com.faal.repositories.MemoryAddressRepository;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.boot.test.mock.mockito.SpyBean;
-import org.springframework.integration.support.MutableMessage;
-import org.springframework.messaging.Message;
 import org.springframework.test.context.ActiveProfiles;
 
-import javax.ws.rs.NotFoundException;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -51,7 +34,7 @@ public class MemoryAddressServiceTest {
     private MemoryAddressMapper memoryAddressMapper;
 
     @Test
-    void isValid_ok(){
+    void validate_ok(){
         MemoryAddressDto memoryAddress = MemoryAddressDto.builder()
             .address("address")
             .code("code")
@@ -83,11 +66,11 @@ public class MemoryAddressServiceTest {
 
         doReturn(memoryAddressList).when(memoryAddressServiceSpy).findByDeviceId(1L);
 
-        assertTrue(memoryAddressService.isValid(memoryAddress));
+        assertDoesNotThrow( () -> memoryAddressService.validate(memoryAddress, false));
     }
 
     @Test
-    void isValid_address_exist(){
+    void validate_address_exist(){
         MemoryAddressDto memoryAddress = MemoryAddressDto.builder()
             .address("address1")
             .code("code1")
@@ -119,11 +102,14 @@ public class MemoryAddressServiceTest {
 
         doReturn(memoryAddressList).when(memoryAddressServiceSpy).findByDeviceId(1L);
 
-        assertFalse(memoryAddressService.isValid(memoryAddress));
+        Exception exception = assertThrows(BadRequestHttpException.class, () -> memoryAddressService.validate(memoryAddress, false));
+
+        assertNotNull(exception);
+        assertEquals("400 memory exists", exception.getMessage());
     }
 
     @Test
-    void isValid_code_exist(){
+    void validate_code_exist(){
         MemoryAddressDto memoryAddress = MemoryAddressDto.builder()
             .address("address")
             .code("code1")
@@ -155,11 +141,14 @@ public class MemoryAddressServiceTest {
 
         doReturn(memoryAddressList).when(memoryAddressServiceSpy).findByDeviceId(1L);
 
-        assertFalse(memoryAddressService.isValid(memoryAddress));
+        Exception exception = assertThrows(BadRequestHttpException.class, () -> memoryAddressService.validate(memoryAddress, false));
+
+        assertNotNull(exception);
+        assertEquals("400 memory exists", exception.getMessage());
     }
 
     @Test
-    void isValid_name_exist(){
+    void validate_name_exist(){
         MemoryAddressDto memoryAddress = MemoryAddressDto.builder()
             .address("address")
             .code("code")
@@ -191,6 +180,42 @@ public class MemoryAddressServiceTest {
 
         doReturn(memoryAddressList).when(memoryAddressServiceSpy).findByDeviceId(1L);
 
-        assertFalse(memoryAddressService.isValid(memoryAddress));
+        Exception exception = assertThrows(BadRequestHttpException.class, () -> memoryAddressService.validate(memoryAddress, false));
+
+        assertNotNull(exception);
+        assertEquals("400 memory exists", exception.getMessage());
+    }
+
+    @Test
+    void validate_realtimeValuesToMaintain_ok(){
+        MemoryAddressDto memoryAddress = MemoryAddressDto.builder()
+            .samplingRate(100)
+            .device(
+                DeviceDto.builder()
+                    .id(1L)
+                    .build()
+            )
+            .realtimeValuesToMaintain(5)
+            .build();
+
+        assertDoesNotThrow(() -> memoryAddressService.validate(memoryAddress, false));
+    }
+
+    @Test
+    void validate_realtimeValuesToMaintain_greater(){
+        MemoryAddressDto memoryAddress = MemoryAddressDto.builder()
+            .samplingRate(100)
+            .device(
+                DeviceDto.builder()
+                    .id(1L)
+                    .build()
+            )
+            .realtimeValuesToMaintain(100)
+            .build();
+
+        Exception exception = assertThrows(BadRequestHttpException.class, () -> memoryAddressService.validate(memoryAddress, true));
+
+        assertNotNull(exception);
+        assertEquals("400 max values retainable on memory for sampling rate 100, is 8", exception.getMessage());
     }
 }

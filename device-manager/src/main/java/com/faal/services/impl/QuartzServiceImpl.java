@@ -143,7 +143,8 @@ public class QuartzServiceImpl implements SchedulerService {
             .forJob(jobDetailScheduler(group, jobClass, jobId))
             .withIdentity(jobId, group)
             .withPriority(100)
-            .withSchedule(cronSchedule(cron))
+            .withSchedule(cronSchedule(cron)
+                .withMisfireHandlingInstructionIgnoreMisfires())
             .build();
     }
 

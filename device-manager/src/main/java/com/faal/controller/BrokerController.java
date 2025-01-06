@@ -1,11 +1,9 @@
 package com.faal.controller;
 
 import com.faal.annotations.F40gdaGatewayApi;
-import com.faal.enumerate.DeviceStatus;
 import com.faal.exceptions.BadRequestHttpException;
-import com.faal.model.AggregationAutoComplete;
+import com.faal.model.ProjectionModel;
 import com.faal.model.BrokerDto;
-import com.faal.model.DeviceDto;
 import com.faal.services.BrokerService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
@@ -15,8 +13,6 @@ import io.swagger.annotations.ApiParam;
 import io.swagger.annotations.ApiResponse;
 import io.swagger.annotations.ApiResponses;
 import lombok.extern.slf4j.Slf4j;
-import org.antlr.v4.runtime.misc.Interval;
-import org.postgresql.util.PGInterval;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -188,7 +184,7 @@ public class BrokerController {
     @GetMapping(value = "/broker/autocomplete", produces = "application/json")
     @ResponseStatus(HttpStatus.OK)
     @F40gdaGatewayApi
-    public List<AggregationAutoComplete> readBrokerAutocomplete(Pageable pageable) {
+    public List<ProjectionModel> readBrokerAutocomplete(Pageable pageable) {
 
         return brokerService.readBrokersAutocomplete();
     }

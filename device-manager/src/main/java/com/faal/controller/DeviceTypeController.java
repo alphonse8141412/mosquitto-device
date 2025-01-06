@@ -2,8 +2,7 @@ package com.faal.controller;
 
 import com.faal.annotations.F40gdaGatewayApi;
 import com.faal.exceptions.BadRequestHttpException;
-import com.faal.model.AggregationAutoComplete;
-import com.faal.model.BrokerDto;
+import com.faal.model.ProjectionModel;
 import com.faal.model.DeviceTypeDto;
 import com.faal.services.DeviceTypeService;
 import io.swagger.annotations.Api;
@@ -184,7 +183,7 @@ public class DeviceTypeController {
     @GetMapping(value = "/device-type/autocomplete", produces = "application/json")
     @ResponseStatus(HttpStatus.OK)
     @F40gdaGatewayApi
-    public List<AggregationAutoComplete> readDeviceTypeAutocomplete(Pageable pageable) {
+    public List<ProjectionModel> readDeviceTypeAutocomplete(Pageable pageable) {
 
         return deviceTypeService.readDeviceTypesAutocomplete();
     }

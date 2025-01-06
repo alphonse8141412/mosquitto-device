@@ -11,6 +11,8 @@ spring:
     properties:
       org:
         quartz:
+          threadPool:
+            threadCount: 10
           jobStore:
             driverDelegateClass: org.quartz.impl.jdbcjobstore.PostgreSQLDelegate
           jdbc:
@@ -24,6 +26,7 @@ spring:
 
       # configuration for Postgre database
   datasource:
+    type: org.apache.tomcat.jdbc.pool.DataSource
     username: f40gda
     password: f40gda
     driver-class-name: org.postgresql.Driver
@@ -31,13 +34,13 @@ spring:
     validationQuery: SELECT 1
     # configuration for Spring Boot 2 which use Hikari implementation
     hikari:
-      maximumPoolSize: 3
+      maximumPoolSize: 20
       connectionTimeout: 10000
-    # configuration for Spring Boot 1.5 for Dijon which use tomcat implementation
     tomcat:
-      maxActive: 5
+      maxActive: 20
       maxIdle: 10
       minIdle: 2
+      maxWait: 100000
       initialSize: 2
     url: jdbc:postgresql://${jdbc.hostname}:${jdbc.port}/${jdbc.dbname}
   jpa:
@@ -61,6 +64,10 @@ spring:
       producers: true
       session-cache-size: 10
     pub-sub-domain: false
+  threads:
+    virtual:
+      enabled: true
+  thread-executor: virtual
 
 project-prefix: F40GDA_
 
@@ -86,3 +93,9 @@ springdoc:
     path: /swagger-ui.html
 
 generateMockMemory: false
+maxRealtimeValuesToMaintain: 5000
+
+logging:
+  level:
+    com.zaxxer.hikari.HikariConfig: DEBUG
+    com.zaxxer.hikari: TRACE

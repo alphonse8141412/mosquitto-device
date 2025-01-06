@@ -51,4 +51,9 @@
             <column name="realtime_values_to_maintain" type="bigint"/>
         </addColumn>
     </changeSet>
+    <changeSet id="202405012029" author="ibrahima.fall">
+        <createIndex indexName="index_1" tableName="memory_address">
+            <column name="code"/>
+        </createIndex>
+    </changeSet>
 </databaseChangeLog>

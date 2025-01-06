@@ -1,7 +1,7 @@
 package com.faal.services;
 
 import com.faal.enumerate.DeviceStatus;
-import com.faal.model.AggregationAutoComplete;
+import com.faal.model.ProjectionModel;
 import com.faal.model.DeviceDto;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -54,7 +54,7 @@ public interface DeviceService {
 
     Long count();
 
-    List<AggregationAutoComplete> readDevicesAutocomplete();
+    List<ProjectionModel> readDevicesAutocomplete();
 
     Page<DeviceDto> readDevicesByFilters(String name, String code, LocalDateTime creationDateStart, LocalDateTime creationDateEnd, LocalDateTime lastUpdateStart, LocalDateTime lastUpdateEnd, String ipAddress, String serialAddress, String model, String producer, DeviceStatus status, String location, List<Long> memoryAddress, Long topicIn, Long topicOut, String deviceType, Pageable pageable);
     DeviceDto findByTopicName(String name);

@@ -1,8 +1,9 @@
 package com.faal.services.impl;
 
 import com.faal.entities.MemoryAddressEntity;
+import com.faal.exceptions.BadRequestHttpException;
 import com.faal.mappers.MemoryAddressMapper;
-import com.faal.model.AggregationAutoComplete;
+import com.faal.model.ProjectionModel;
 import com.faal.model.MemoryAddressDto;
 import com.faal.repositories.MemoryAddressRepository;
 import com.faal.scheduler.Job;
@@ -12,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.quartz.SchedulerException;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -38,6 +40,9 @@ public class MemoryAddressServiceImpl implements MemoryAddressService {
     private final MemoryAddressMapper memoryAddressMapper;
 
     private final SchedulerService schedulerService;
+
+    @Value("${maxRealtimeValuesToMaintain}")
+    private int maxRealtimeValuesToMaintain;
 
     @Override
     public MemoryAddressDto save(MemoryAddressDto memoryAddressDTO) throws SchedulerException {
@@ -101,7 +106,7 @@ public class MemoryAddressServiceImpl implements MemoryAddressService {
     }
 
     @Override
-    public List<AggregationAutoComplete> readMemoryAddresssAutocomplete() {
+    public List<ProjectionModel> readMemoryAddresssAutocomplete() {
         return findAll(Pageable.ofSize(Integer.MAX_VALUE)).map(memoryAddressMapper::toAggregationAutoComplete).getContent();
     }
 
@@ -121,17 +126,23 @@ public class MemoryAddressServiceImpl implements MemoryAddressService {
     }
 
     @Override
-    public boolean isValid(MemoryAddressDto ma) {
+    public void validate(MemoryAddressDto ma, boolean isUpdate) {
 
-        return findByDeviceId(ma.getDevice().getId())
+         if (!isUpdate && findByDeviceId(ma.getDevice().getId())
                 .stream()
                 .parallel()
-                .noneMatch(memoryAddressDto ->
+                .anyMatch(memoryAddressDto ->
                     ma.getCode().equals(memoryAddressDto.getCode()) ||
                     ma.getName().equals(memoryAddressDto.getName()) ||
                     ma.getAddress().equals(memoryAddressDto.getAddress())
-                );
+         )){
+             throw new BadRequestHttpException("memory exists");
+         }
 
+         if (ma.getSamplingRate()!= null && ma.getRealtimeValuesToMaintain() != null &&
+             ma.getRealtimeValuesToMaintain() * 60000 / ma.getSamplingRate() > maxRealtimeValuesToMaintain){
+             throw new BadRequestHttpException(String.format("max values retainable on memory for sampling rate %s, is %s minutes", ma.getSamplingRate(), (int) (maxRealtimeValuesToMaintain / 60000d * ma.getSamplingRate())));
+         }
     }
 
     private void scheduleValueSaving(MemoryAddressDto memoryAddressDto) throws SchedulerException {

@@ -1,6 +1,6 @@
 package com.faal.services;
 
-import com.faal.model.AggregationAutoComplete;
+import com.faal.model.ProjectionModel;
 import com.faal.model.BrokerDto;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -53,7 +53,7 @@ public interface BrokerService {
 
     Long count();
 
-    List<AggregationAutoComplete> readBrokersAutocomplete();
+    List<ProjectionModel> readBrokersAutocomplete();
 
     Page<BrokerDto> readBrokersByFilters(String name, String code, LocalDateTime creationDateStart, LocalDateTime creationDateEnd, LocalDateTime lastUpdateStart, LocalDateTime lastUpdateEnd, List<String> topics, Pageable pageable);
 

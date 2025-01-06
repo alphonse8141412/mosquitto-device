@@ -2,8 +2,7 @@ package com.faal.controller;
 
 import com.faal.annotations.F40gdaGatewayApi;
 import com.faal.exceptions.BadRequestHttpException;
-import com.faal.model.AggregationAutoComplete;
-import com.faal.model.BrokerDto;
+import com.faal.model.ProjectionModel;
 import com.faal.model.TopicDto;
 import com.faal.services.TopicService;
 import io.swagger.annotations.Api;
@@ -181,7 +180,7 @@ public class TopicController {
     @GetMapping(value = "/topic/autocomplete", produces = "application/json")
     @ResponseStatus(HttpStatus.OK)
     @F40gdaGatewayApi
-    public List<AggregationAutoComplete> readTopicAutocomplete() {
+    public List<ProjectionModel> readTopicAutocomplete() {
 
         return topicService.readTopicsAutocomplete();
     }

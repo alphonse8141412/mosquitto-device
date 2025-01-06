@@ -2,7 +2,7 @@ package com.faal.services.impl;
 
 import com.faal.entities.DeviceTypeEntity;
 import com.faal.mappers.DeviceTypeMapper;
-import com.faal.model.AggregationAutoComplete;
+import com.faal.model.ProjectionModel;
 import com.faal.model.DeviceTypeDto;
 import com.faal.repositories.DeviceTypeRepository;
 import com.faal.services.DeviceTypeService;
@@ -83,7 +83,7 @@ public class DeviceTypeServiceImpl implements DeviceTypeService {
     }
 
     @Override
-    public List<AggregationAutoComplete> readDeviceTypesAutocomplete() {
+    public List<ProjectionModel> readDeviceTypesAutocomplete() {
         return findAll(Pageable.ofSize(Integer.MAX_VALUE)).map(deviceTypeMapper::toAggregationAutoComplete).getContent();
     }
 

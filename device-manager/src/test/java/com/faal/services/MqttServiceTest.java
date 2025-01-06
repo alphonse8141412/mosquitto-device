@@ -74,7 +74,7 @@ public class MqttServiceTest {
 
         mqttService.readMessage(message);
 
-        verify(topicService, times(0)).findByName(anyString());
+        verify(topicService, times(0)).existsByName(anyString());
     }
 
     @Test
@@ -87,7 +87,7 @@ public class MqttServiceTest {
 
         mqttService.readMessage(message);
 
-        verify(topicService, times(0)).findByName(anyString());
+        verify(topicService, times(0)).existsByName(anyString());
     }
 
     @Test
@@ -99,7 +99,7 @@ public class MqttServiceTest {
         header.put(TopicMessageCustomHeaders.TOPIC_NAME.getValue(), "test");
         Message<Object> message = new MutableMessage<>(payload, header);
 
-        when(topicService.findByName("temperature")).thenReturn(Optional.empty());
+        when(topicService.existsByName("temperature")).thenReturn(false);
 
         RuntimeException result =  assertThrows(RuntimeException.class, () -> mqttService.readMessage(message));
 
@@ -116,9 +116,7 @@ public class MqttServiceTest {
         header.put(TopicMessageCustomHeaders.MEMORY_CODE.getValue(), "12");
         Message<Object> message = new MutableMessage<>(payload, header);
 
-        TopicDto topicDto = TopicDto.builder().build();
-
-        when(topicService.findByName("test")).thenReturn(Optional.of(topicDto));
+        when(topicService.existsByName("test")).thenReturn(true);
 
         RuntimeException result =  assertThrows(RuntimeException.class, () -> mqttService.readMessage(message));
 
@@ -136,9 +134,7 @@ public class MqttServiceTest {
         header.put(TopicMessageCustomHeaders.MEMORY_CODE.getValue(), "12");
         Message<Object> message = new MutableMessage<>(payload, header);
 
-        TopicDto topicDto = TopicDto.builder().build();
-
-        when(topicService.findByName("test")).thenReturn(Optional.of(topicDto));
+        when(topicService.existsByName("test")).thenReturn(true);
         when(memoryAddressService.findByCode("12")).thenReturn(Optional.empty());
 
         RuntimeException result =  assertThrows(RuntimeException.class, () -> mqttService.readMessage(message));
@@ -173,9 +169,7 @@ public class MqttServiceTest {
                 .lastUpdate(LocalDateTime.now())
                 .build();
 
-        TopicDto topicDto = TopicDto.builder().build();
-
-        when(topicService.findByName("test")).thenReturn(Optional.of(topicDto));
+        when(topicService.existsByName("test")).thenReturn(true);
         when(memoryAddressService.findByCode("12")).thenReturn(Optional.of(memoryAddressDto));
         when(memoryValueService.save(any())).thenReturn(memoryValue);
         doNothing().when(mqttServiceSpy).rePublishMessage(any(), any(), any());
@@ -212,9 +206,7 @@ public class MqttServiceTest {
         header.put(TopicMessageCustomHeaders.MEMORY_CODE.getValue(), "12");
         Message<Object> message = new MutableMessage<>(payload, header);
 
-        TopicDto topicDto = TopicDto.builder().build();
-
-        when(topicService.findByName("test")).thenReturn(Optional.of(topicDto));
+        when(topicService.existsByName("test")).thenReturn(true);
         when(memoryAddressService.findByCode("12")).thenReturn(Optional.of(memoryAddressDto));
         when(memoryValueService.save(any())).thenReturn(memoryValue);
         doNothing().when(mqttServiceSpy).rePublishMessage(any(), any(), any());

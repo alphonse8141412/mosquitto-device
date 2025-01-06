@@ -1,6 +1,6 @@
 package com.faal.mappers;
 
-import com.faal.model.AggregationAutoComplete;
+import com.faal.model.ProjectionModel;
 import org.mapstruct.BeanMapping;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.Named;
@@ -23,5 +23,5 @@ public interface EntityMapper<D, E> {
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     void partialUpdate(@MappingTarget E entity, D dto);
 
-    AggregationAutoComplete toAggregationAutoComplete(D dto);
+    ProjectionModel toAggregationAutoComplete(D dto);
 }

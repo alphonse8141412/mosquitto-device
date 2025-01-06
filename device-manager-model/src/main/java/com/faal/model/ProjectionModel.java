@@ -5,6 +5,8 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.time.LocalDateTime;
+
 /**
  *
  * @author ibrahima.fall
@@ -13,7 +15,7 @@ import lombok.Setter;
 @Builder
 @Getter
 @Setter
-public class AggregationAutoComplete {
+public class ProjectionModel {
 
     Long id;
     String code;
@@ -21,4 +23,6 @@ public class AggregationAutoComplete {
     Status status;
     Object type;
     String address;
+    Double value;
+    LocalDateTime creationDate;
 }

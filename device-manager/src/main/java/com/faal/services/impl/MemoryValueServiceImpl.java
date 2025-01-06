@@ -2,20 +2,25 @@ package com.faal.services.impl;
 
 import com.faal.entities.MemoryValueEntity;
 import com.faal.mappers.MemoryValueMapper;
-import com.faal.model.AggregationAutoComplete;
+import com.faal.model.ProjectionModel;
 import com.faal.model.MemoryValueDto;
+import com.faal.model.MemoryValueSocketRequestParams;
 import com.faal.repositories.MemoryValueRepository;
 import com.faal.services.MemoryValueService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.queue.CircularFifoQueue;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Service Implementation for managing {@link MemoryValueEntity}.
@@ -83,13 +88,37 @@ public class MemoryValueServiceImpl implements MemoryValueService {
     }
 
     @Override
-    public List<AggregationAutoComplete> readMemoryValuesAutocomplete() {
-        return findAll(Pageable.ofSize(Integer.MAX_VALUE)).map(memoryValueMapper::toAggregationAutoComplete).getContent();
+    public List<ProjectionModel> readMemoryValuesAutocomplete(LocalDateTime creationStart, LocalDateTime creationEnd, List<String> memoryAddressCode, List<String> memoryAddressName, Long deviceId) {
+        return readMemoryValueByFilters(null, null, creationStart, creationEnd, null, null, memoryAddressCode, memoryAddressName, deviceId, Pageable.ofSize(Integer.MAX_VALUE)).map(memoryValueMapper::toAggregationAutoComplete).getContent();
     }
 
     @Override
-    public Page<MemoryValueDto> readMemoryValueByFilters(Double valueStart, Double valueEnd, LocalDateTime creationUpdateStart, LocalDateTime creationUpdateEnd, LocalDateTime lastUpdateStart, LocalDateTime lastUpdateEnd, String memoryAddress, String memoryAddressName, Long deviceId, Pageable pageable) {
-        return memoryValueRepository.readMemoryValueByFilters(valueStart, valueEnd, creationUpdateStart, creationUpdateEnd, lastUpdateStart, lastUpdateEnd, memoryAddress, memoryAddressName, deviceId, pageable).map(memoryValueMapper::toDto);
+    public Page<MemoryValueDto> readMemoryValueByFilters(Double valueStart, Double valueEnd, LocalDateTime creationDateStart, LocalDateTime creationDateEnd, LocalDateTime lastUpdateStart, LocalDateTime lastUpdateEnd, List<String> memoryAddressCode, List<String> memoryAddressName, Long deviceId, Pageable pageable) {
+        return memoryValueRepository.readMemoryValueByFilters(valueStart, valueEnd, creationDateStart, creationDateEnd, lastUpdateStart, lastUpdateEnd, memoryAddressCode, memoryAddressName, deviceId, pageable).map(memoryValueMapper::toDto);
+    }
+
+    @Override
+    public Map<String, Object> generateRealtimeValues(String code, MemoryValueSocketRequestParams params, Map<String, CircularFifoQueue<MemoryValueDto>> realtimeMemoryValueFromTopics) {
+        CircularFifoQueue<MemoryValueDto> savedQueues = realtimeMemoryValueFromTopics.get(code);
+
+        if (savedQueues == null)
+            return null;
+
+        Set<Double> valuesList = new LinkedHashSet<>();
+        Map.Entry<String, Set<Double>> values = Map.entry("values", valuesList);
+
+        Set<LocalDateTime> timesList = new LinkedHashSet<>();
+        Map.Entry<String, Set<LocalDateTime>> times = Map.entry("times", timesList);
+
+        savedQueues
+            .stream()
+            .filter(memoryValueDto -> params.getStartDateStart() == null || memoryValueDto.getCreationDate().isAfter(params.getStartDateStart()))
+            .forEach(memoryValueDto -> {
+                valuesList.add(memoryValueDto.getValue());
+                timesList.add(memoryValueDto.getCreationDate());
+            });
+
+        return Map.ofEntries(values, times);
     }
 
 }
