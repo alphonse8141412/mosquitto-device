@@ -32,3 +32,5 @@ settings.xml
 settings-security.xml
 
 maven.env
+.DS_Store
+/.lck
