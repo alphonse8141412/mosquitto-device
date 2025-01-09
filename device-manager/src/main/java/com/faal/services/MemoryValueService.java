@@ -56,9 +56,9 @@ public interface MemoryValueService {
 
     Long count();
 
-    List<ProjectionModel> readMemoryValuesAutocomplete(LocalDateTime creationStart, LocalDateTime creationEnd, List<String> memoryAddressCode, List<String> memoryAddressName, Long deviceId);
+    List<ProjectionModel> readMemoryValuesAutocomplete(LocalDateTime creationStart, LocalDateTime creationEnd, List<String> memoryAddressCode, List<String> memoryAddressId, List<String> memoryAddressName, Long deviceId);
 
-    Page<MemoryValueDto> readMemoryValueByFilters(Double valueStart, Double valueEnd, LocalDateTime creationUpdateStart, LocalDateTime creationUpdateEnd, LocalDateTime lastUpdateStart, LocalDateTime lastUpdateEnd, List<String> memoryAddressCode, List<String> memoryAddressName, Long deviceId, Pageable pageable);
+    Page<MemoryValueDto> readMemoryValueByFilters(Double valueStart, Double valueEnd, LocalDateTime creationUpdateStart, LocalDateTime creationUpdateEnd, LocalDateTime lastUpdateStart, LocalDateTime lastUpdateEnd, List<String> memoryAddressCode, List<String> memoryAddressId, List<String> memoryAddressName, Long deviceId, Pageable pageable);
 
     Map<String, Object> generateRealtimeValues(String code, MemoryValueSocketRequestParams params, Map<String, CircularFifoQueue<MemoryValueDto>> realtimeMemoryValueFromTopics);
 }

@@ -88,13 +88,13 @@ public class MemoryValueServiceImpl implements MemoryValueService {
     }
 
     @Override
-    public List<ProjectionModel> readMemoryValuesAutocomplete(LocalDateTime creationStart, LocalDateTime creationEnd, List<String> memoryAddressCode, List<String> memoryAddressName, Long deviceId) {
-        return readMemoryValueByFilters(null, null, creationStart, creationEnd, null, null, memoryAddressCode, memoryAddressName, deviceId, Pageable.ofSize(Integer.MAX_VALUE)).map(memoryValueMapper::toAggregationAutoComplete).getContent();
+    public List<ProjectionModel> readMemoryValuesAutocomplete(LocalDateTime creationStart, LocalDateTime creationEnd, List<String> memoryAddressCode,List<String> memoryAddressId,  List<String> memoryAddressName, Long deviceId) {
+        return readMemoryValueByFilters(null, null, creationStart, creationEnd, null, null, memoryAddressCode, memoryAddressId, memoryAddressName, deviceId, Pageable.ofSize(Integer.MAX_VALUE)).map(memoryValueMapper::toAggregationAutoComplete).getContent();
     }
 
     @Override
-    public Page<MemoryValueDto> readMemoryValueByFilters(Double valueStart, Double valueEnd, LocalDateTime creationDateStart, LocalDateTime creationDateEnd, LocalDateTime lastUpdateStart, LocalDateTime lastUpdateEnd, List<String> memoryAddressCode, List<String> memoryAddressName, Long deviceId, Pageable pageable) {
-        return memoryValueRepository.readMemoryValueByFilters(valueStart, valueEnd, creationDateStart, creationDateEnd, lastUpdateStart, lastUpdateEnd, memoryAddressCode, memoryAddressName, deviceId, pageable).map(memoryValueMapper::toDto);
+    public Page<MemoryValueDto> readMemoryValueByFilters(Double valueStart, Double valueEnd, LocalDateTime creationDateStart, LocalDateTime creationDateEnd, LocalDateTime lastUpdateStart, LocalDateTime lastUpdateEnd, List<String> memoryAddressCode, List<String> memoryAddressId, List<String> memoryAddressName, Long deviceId, Pageable pageable) {
+        return memoryValueRepository.readMemoryValueByFilters(valueStart, valueEnd, creationDateStart, creationDateEnd, lastUpdateStart, lastUpdateEnd, memoryAddressCode, memoryAddressId, memoryAddressName, deviceId, pageable).map(memoryValueMapper::toDto);
     }
 
     @Override

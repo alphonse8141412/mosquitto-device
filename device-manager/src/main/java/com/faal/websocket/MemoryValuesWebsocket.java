@@ -56,7 +56,7 @@ public class MemoryValuesWebsocket {
 
         log.info("requested saved memories {} values", params);
 
-        return memoryValueService.readMemoryValuesAutocomplete(params.getStartDateStart(), null, params.getMemoryAddressCodes(), null, params.getDeviceId())
+        return memoryValueService.readMemoryValuesAutocomplete(params.getStartDateStart(), null, params.getMemoryAddressCodes(), null, null, params.getDeviceId())
                 .stream()
                 .parallel()
                 .sorted(Comparator.comparing(ProjectionModel::getCreationDate))

@@ -186,11 +186,12 @@ public class MemoryValueController {
                                                              @ApiParam(value = "lastUpdateStart" , required = false) @RequestParam(value = "lastUpdateStart", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime lastUpdateStart,
                                                              @ApiParam(value = "lastUpdateEnd" , required = false) @RequestParam(value = "lastUpdateEnd", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime lastUpdateEnd,
                                                              @ApiParam(value = "memoryAddressCode" , required = false) @RequestParam(value = "memoryAddressCode", required = false) List<String> memoryAddressCode,
+                                                             @ApiParam(value = "memoryAddressId" , required = false) @RequestParam(value = "memoryAddressId", required = false) List<String> memoryAddressId,
                                                              @ApiParam(value = "memoryAddressName" , required = false) @RequestParam(value = "memoryAddressName", required = false) List<String> memoryAddressName,
                                                              @ApiParam(value = "deviceId" , required = false) @RequestParam(value = "deviceId", required = false) Long deviceId
                                                                      ) {
 
-        return memoryValueService.readMemoryValuesAutocomplete(creationDateStart, creationDateEnd, memoryAddressCode, memoryAddressName, deviceId);
+        return memoryValueService.readMemoryValuesAutocomplete(creationDateStart, creationDateEnd, memoryAddressCode, memoryAddressId, memoryAddressName, deviceId);
     }
 
     @ApiOperation(value = "Read paginated value by filters")
@@ -213,12 +214,13 @@ public class MemoryValueController {
                                                       @ApiParam(value = "lastUpdateStart" , required = false) @RequestParam(value = "lastUpdateStart", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime lastUpdateStart,
                                                       @ApiParam(value = "lastUpdateEnd" , required = false) @RequestParam(value = "lastUpdateEnd", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime lastUpdateEnd,
                                                       @ApiParam(value = "memoryAddressCode" , required = false) @RequestParam(value = "memoryAddressCode", required = false) List<String> memoryAddressCode,
+                                                      @ApiParam(value = "memoryAddressId" , required = false) @RequestParam(value = "memoryAddressId", required = false) List<String> memoryAddressId,
                                                       @ApiParam(value = "memoryAddressName" , required = false) @RequestParam(value = "memoryAddressName", required = false) List<String> memoryAddressName,
                                                       @ApiParam(value = "deviceId" , required = false) @RequestParam(value = "deviceId", required = false) Long deviceId,
                                                       Pageable pageable) {
 
         /* Getting deviceList */
-        return memoryValueService.readMemoryValueByFilters(valueStart, valueEnd, creationDateStart, creationDateEnd, lastUpdateStart, lastUpdateEnd, memoryAddressCode, memoryAddressName, deviceId, pageable);
+        return memoryValueService.readMemoryValueByFilters(valueStart, valueEnd, creationDateStart, creationDateEnd, lastUpdateStart, lastUpdateEnd, memoryAddressCode,memoryAddressId, memoryAddressName, deviceId, pageable);
 
     }
 }

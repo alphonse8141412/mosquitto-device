@@ -149,13 +149,21 @@ public class MemoryAddressServiceImpl implements MemoryAddressService {
 
         if (memoryAddressDto.isAutoSave()){
             if (schedulerService.isJobExists(GROUP_ID, memoryAddressDto.getCode())){
-                schedulerService.updateScheduledJob(GROUP_ID, Job.class,memoryAddressDto.getCode(), memoryAddressDto.getSavingCron());
+                if (StringUtils.isEmpty(memoryAddressDto.getSavingCron())){
+                    schedulerService.deleteJob(GROUP_ID, memoryAddressDto.getCode());
+                }else {
+                    schedulerService.updateScheduledJob(GROUP_ID, Job.class,memoryAddressDto.getCode(), memoryAddressDto.getSavingCron());
+                }
+
             }else {
                 schedulerService.scheduleJob(GROUP_ID, Job.class, memoryAddressDto.getCode(), memoryAddressDto.getSavingCron());
             }
         }else if(schedulerService.isJobExists(GROUP_ID, memoryAddressDto.getCode())) {
-            schedulerService.unscheduleJob(GROUP_ID, memoryAddressDto.getCode());
+            if (StringUtils.isEmpty(memoryAddressDto.getSavingCron())){
+                schedulerService.deleteJob(GROUP_ID, memoryAddressDto.getCode());
+            }else {
+                schedulerService.unscheduleJob(GROUP_ID, memoryAddressDto.getCode());
+            }
         }
-
     }
 }

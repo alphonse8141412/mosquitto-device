@@ -18,7 +18,7 @@ public class MemoryValueRepositoryImpl implements MemoryValueRepositoryCustom {
     private EntityManager entityManager;
 
     @Override
-    public Page<MemoryValueEntity> readMemoryValueByFilters(Double valueStart, Double valueEnd, LocalDateTime creationDateStart, LocalDateTime creationDateEnd, LocalDateTime lastUpdateStart, LocalDateTime lastUpdateEnd, List<String> memoryAddressCode, List<String> memoryAddressName, Long deviceId, Pageable pageable) {
+    public Page<MemoryValueEntity> readMemoryValueByFilters(Double valueStart, Double valueEnd, LocalDateTime creationDateStart, LocalDateTime creationDateEnd, LocalDateTime lastUpdateStart, LocalDateTime lastUpdateEnd, List<String> memoryAddressCode, List<String> memoryAddressId, List<String> memoryAddressName, Long deviceId, Pageable pageable) {
         BooleanBuilder builder = new BooleanBuilder();
         QMemoryValueEntity qMemoryValueEntity = QMemoryValueEntity.memoryValueEntity;
 
@@ -48,6 +48,10 @@ public class MemoryValueRepositoryImpl implements MemoryValueRepositoryCustom {
 
         if(memoryAddressCode != null && !memoryAddressCode.isEmpty()){
             builder.and(qMemoryValueEntity.memoryAddress.code.in(memoryAddressCode));
+        }
+
+        if(memoryAddressId != null && !memoryAddressId.isEmpty()){
+            builder.and(qMemoryValueEntity.memoryAddress.code.in(memoryAddressId));
         }
 
         if(memoryAddressName != null && !memoryAddressName.isEmpty()){
