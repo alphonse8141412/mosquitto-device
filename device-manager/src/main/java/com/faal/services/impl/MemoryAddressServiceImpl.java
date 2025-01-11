@@ -48,11 +48,11 @@ public class MemoryAddressServiceImpl implements MemoryAddressService {
     public MemoryAddressDto save(MemoryAddressDto memoryAddressDTO) throws SchedulerException {
         log.info("Request to save memoryAddress : {}", memoryAddressDTO);
 
-        final MemoryAddressEntity memoryAddress = memoryAddressMapper.toEntity(memoryAddressDTO);
-
-        if (StringUtils.isEmpty(memoryAddress.getCode())){
-            memoryAddress.setCode(""+ Calendar.getInstance().getTimeInMillis());
+        if (StringUtils.isEmpty(memoryAddressDTO.getCode())){
+            memoryAddressDTO.setCode(""+ Calendar.getInstance().getTimeInMillis());
         }
+
+        final MemoryAddressEntity memoryAddress = memoryAddressMapper.toEntity(memoryAddressDTO);
 
         memoryAddressRepository.save(memoryAddress);
 
@@ -146,6 +146,11 @@ public class MemoryAddressServiceImpl implements MemoryAddressService {
     }
 
     private void scheduleValueSaving(MemoryAddressDto memoryAddressDto) throws SchedulerException {
+
+        if (StringUtils.isEmpty(memoryAddressDto.getCode())){
+            log.error("impossible to schedule saving of memory address with name {}, code in empty or null", memoryAddressDto.getName());
+            return;
+        }
 
         if (memoryAddressDto.isAutoSave()){
             if (schedulerService.isJobExists(GROUP_ID, memoryAddressDto.getCode())){
