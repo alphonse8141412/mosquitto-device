@@ -3,10 +3,14 @@ package com.faal.services.impl;
 import com.faal.entities.DeviceEntity;
 import com.faal.enumerate.DeviceStatus;
 import com.faal.mappers.DeviceMapper;
+import com.faal.model.BrokerDto;
 import com.faal.model.ProjectionModel;
 import com.faal.model.DeviceDto;
+import com.faal.model.TopicDto;
 import com.faal.repositories.DeviceRepository;
+import com.faal.services.BrokerService;
 import com.faal.services.DeviceService;
+import com.faal.services.MqttService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -33,6 +37,11 @@ public class DeviceServiceImpl implements DeviceService {
 
     private final DeviceMapper deviceMapper;
 
+    private final MqttService mqttService;
+
+    private final BrokerService brokerService;
+
+
     @Override
     public DeviceDto save(DeviceDto deviceDTO) {
         log.info("Request to save Device : {}", deviceDTO);
@@ -42,8 +51,10 @@ public class DeviceServiceImpl implements DeviceService {
         }
 
         final DeviceEntity device = deviceMapper.toEntity(deviceDTO);
-        device.setStatus(DeviceStatus.ACTIVATED);
+
         deviceRepository.save(device);
+
+        updateMqttClient(deviceDTO.getTopicIn());
 
         return deviceMapper.toDto(device);
     }
@@ -62,6 +73,10 @@ public class DeviceServiceImpl implements DeviceService {
                 return existingDevice;
             })
             .map(deviceRepository::save)
+            .map(topicEntity -> {
+                updateMqttClient(deviceDTO.getTopicIn());
+                return topicEntity;
+            })
             .map(deviceMapper::toDto);
     }
 
@@ -104,5 +119,18 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     public DeviceDto findByTopicName(String name) {
         return deviceRepository.findByTopicInNameOrTopicOutName(name, name).map(deviceMapper::toDto).orElse(null);
+    }
+
+    private void updateMqttClient(TopicDto topicDto){
+        if (topicDto != null){
+            BrokerDto brokerDto = null;
+            if (topicDto.getBroker() == null){
+                brokerDto = brokerService.findByTopics(List.of(topicDto.getName())).getFirst();
+            }
+
+            if (brokerDto != null){
+                mqttService.updateInAndOutGoingClient(topicDto, brokerDto.getAddress());
+            }
+        }
     }
 }

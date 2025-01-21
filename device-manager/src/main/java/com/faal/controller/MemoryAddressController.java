@@ -66,7 +66,7 @@ public class MemoryAddressController {
         try{
             memoryAddressService.validate(memoryAddress, false);
             memoryAddress = memoryAddressService.save(memoryAddress);
-        }catch (BadRequestHttpException e){
+        }catch (Exception e){
             log.error("creating memoryAddress {}, error {}", memoryAddress, e.getMessage());
             return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
         }

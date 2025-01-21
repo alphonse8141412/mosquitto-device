@@ -132,9 +132,9 @@ public class MemoryAddressServiceImpl implements MemoryAddressService {
                 .stream()
                 .parallel()
                 .anyMatch(memoryAddressDto ->
-                    ma.getCode().equals(memoryAddressDto.getCode()) ||
-                    ma.getName().equals(memoryAddressDto.getName()) ||
-                    ma.getAddress().equals(memoryAddressDto.getAddress())
+                    StringUtils.isNotEmpty(ma.getCode()) && ma.getCode().equals(memoryAddressDto.getCode()) ||
+                    StringUtils.isNotEmpty(ma.getName()) &&  ma.getName().equals(memoryAddressDto.getName()) ||
+                    StringUtils.isNotEmpty(ma.getAddress()) && ma.getAddress().equals(memoryAddressDto.getAddress())
          )){
              throw new BadRequestHttpException("memory exists");
          }

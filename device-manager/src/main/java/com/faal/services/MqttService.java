@@ -15,5 +15,5 @@ public interface MqttService {
     void initClient(TopicDto topic, String brokerAddress);
     void initIntegrationFlowContext(TopicDto topic, String brokerAddress);
     void updateInAndOutGoingClient(TopicDto topic, String brokerAddress);
-    void rePublishMessage(TopicDto topicOut, MemoryValueDto value, String inputTopic);
+    void rePublishMessage(TopicDto topicOut, MemoryValueDto value, String memoryCode);
 }

@@ -10,7 +10,6 @@ public enum Constants {
     DEVICE_VALUE_SAVING("DEVICE_VALUE_SAVING");
 
     @Getter
-    @Setter
     String value;
 
     Constants(String value) {

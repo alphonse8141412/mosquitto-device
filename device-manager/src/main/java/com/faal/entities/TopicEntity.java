@@ -49,7 +49,7 @@ public class TopicEntity {
     @Column(name = "topic_type")
     @Enumerated(EnumType.STRING)
     private TopicType type;
-    @ManyToOne(cascade = CascadeType.MERGE)
+    @ManyToOne()
     @JoinColumn(name = "broker_id")
     BrokerEntity broker;
 }

@@ -103,6 +103,11 @@ public class BrokerServiceImpl implements BrokerService {
     }
 
     @Override
+    public List<BrokerDto> findByTopics(List<String> topics) {
+        return brokerRepository.readBrokersByFilters(null, null, null, null, null, null, topics, Pageable.ofSize(1)).map(brokerMapper::toDto).getContent();
+    }
+
+    @Override
     public List<BrokerDto> getAll(){
         return findAll(Pageable.ofSize(Integer.MAX_VALUE)).getContent();
     }

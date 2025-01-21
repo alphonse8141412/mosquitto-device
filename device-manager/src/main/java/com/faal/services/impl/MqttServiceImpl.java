@@ -5,6 +5,7 @@ import com.faal.enumerate.TopicMessageCustomHeaders;
 import com.faal.enumerate.TopicType;
 import com.faal.exceptions.BadRequestException;
 
+import com.faal.model.DeviceDto;
 import com.faal.model.MemoryAddressDto;
 import com.faal.model.MemoryValueDto;
 import com.faal.model.TopicDto;
@@ -81,7 +82,7 @@ public class MqttServiceImpl implements MqttService {
 
     private final Map<String, CircularFifoQueue<MemoryValueDto>> realtimeMemoryValueFromTopics;
 
-    public MqttServiceImpl(TopicService topicService, MemoryValueService memoryValueService, MemoryAddressService memoryAddressService, GenericWebApplicationContext applicationContext, ObjectMapper objectMapper, SchedulerService schedulerService, IntegrationFlowContext flowContext, DeviceService deviceService, @Qualifier("realtimeMemoryValueFromTopics") @Lazy Map<String, CircularFifoQueue<MemoryValueDto>> realtimeMemoryValueFromTopics) {
+    public MqttServiceImpl(TopicService topicService, MemoryValueService memoryValueService, MemoryAddressService memoryAddressService, GenericWebApplicationContext applicationContext, ObjectMapper objectMapper, SchedulerService schedulerService, IntegrationFlowContext flowContext, @Lazy DeviceService deviceService, @Qualifier("realtimeMemoryValueFromTopics") @Lazy Map<String, CircularFifoQueue<MemoryValueDto>> realtimeMemoryValueFromTopics) {
         this.topicService = topicService;
         this.memoryValueService = memoryValueService;
         this.memoryAddressService = memoryAddressService;
@@ -148,7 +149,7 @@ public class MqttServiceImpl implements MqttService {
             }
 
             TopicDto topicOut = memoryAddressDto.getDevice().getTopicOut();
-            rePublishMessage(topicOut, memoryValue, topicName);
+            rePublishMessage(topicOut, memoryValue,  memoryCode);
         }
 
         log.info("topic management duration {}", Duration.between(LocalDateTime.now(), start));
@@ -230,9 +231,8 @@ public class MqttServiceImpl implements MqttService {
         return isValid;
     }
 
-    @Override
-    public void rePublishMessage(TopicDto topicOut, MemoryValueDto value, String inputTopic) {
-        if(topicOut == null || StringUtils.isEmpty(inputTopic)){
+    public void rePublishMessage(TopicDto topicOut, MemoryValueDto value, String memoryCode) {
+        if(topicOut == null || StringUtils.isEmpty(topicOut.getName())){
             return;
         }
 
@@ -245,21 +245,22 @@ public class MqttServiceImpl implements MqttService {
             }
 
             if (client.isConnected()){
-                client.publish(topicOut.getName(), getMessage(value, topicOut.getName()));
+                client.publish(topicOut.getName(), getMessage(value, topicOut.getName(), memoryCode));
                 log.info("republished to broker {} topic {}, address {} with value {}",topicOut.getBroker().getName(),  topicOut.getName(), value.getMemoryAddress().getName(), value.getValue());
             }
         } catch (NoSuchBeanDefinitionException e) {
-            log.error("client {} not found", inputTopic);
+            log.error("client {} not found", topicOut.getName());
         } catch (MqttException e) {
             log.error("error republishing to broker {} topic {}, address {} with value {}",topicOut.getBroker().getName(),  topicOut.getName(), value.getMemoryAddress().getName(), value.getValue());
         }
     }
 
-    private MqttMessage getMessage(MemoryValueDto value, String topiName) {
+    private MqttMessage getMessage(MemoryValueDto value, String topiName, String memoryCode) {
         MqttMessage message = new MqttMessage();
 
         MqttProperties properties = new MqttProperties();
-        List<UserProperty> userProperty = List.of(new UserProperty(TopicMessageCustomHeaders.TOPIC_NAME.getValue(), topiName));
+        List<UserProperty> userProperty = List.of(new UserProperty(TopicMessageCustomHeaders.MEMORY_CODE.getValue(), memoryCode));
+
         properties.setUserProperties(userProperty);
         message.setProperties(properties);
 
@@ -331,12 +332,24 @@ public class MqttServiceImpl implements MqttService {
 
     @Override
     public void updateInAndOutGoingClient(TopicDto topic, String brokerAddress) {
+        if (topic == null || StringUtils.isEmpty(brokerAddress)){
+            log.warn("impossible to update mqtt client topic or addresse are null");
+            return;
+        }
+
+        DeviceDto deviceDto = deviceService.findByTopicName(topic.getName());
         if (topic.getType() == TopicType.IN){
-            initClient(deviceService.findByTopicName(topic.getName()).getTopicOut(), brokerAddress);
-            initIntegrationFlowContext(topic, brokerAddress);
+
+            if (deviceDto != null){
+                initClient(deviceDto.getTopicOut(), brokerAddress);
+                initIntegrationFlowContext(topic, brokerAddress);
+            }
+
         }else {
-            initClient(topic, brokerAddress);
-            initIntegrationFlowContext(deviceService.findByTopicName(topic.getName()).getTopicIn(), brokerAddress);
+            if (deviceDto != null){
+                initClient(topic, brokerAddress);
+                initIntegrationFlowContext(deviceDto.getTopicIn(), brokerAddress);
+            }
         }
     }
 
@@ -412,13 +425,7 @@ public class MqttServiceImpl implements MqttService {
         messageProducer.setQos(topic.getQos());
 
         IntegrationFlow integrationFlow = IntegrationFlow.from(messageProducer)
-                .handle(m -> {
-                    try {
-                        Thread.ofVirtual().start(() -> readMessage((Message<Object>) m)).join();
-                    } catch (InterruptedException e) {
-                        throw new RuntimeException(e);
-                    }
-                })
+                .handle(m -> readMessage((Message<Object>) m))
                 .get();
 
         flowContext.registration(integrationFlow).autoStartup(true).id(topic.getName()).register();
