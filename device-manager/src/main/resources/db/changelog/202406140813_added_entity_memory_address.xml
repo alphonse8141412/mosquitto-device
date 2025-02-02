@@ -56,4 +56,9 @@
             <column name="code"/>
         </createIndex>
     </changeSet>
+    <changeSet id="202501292229" author="ibrahima.fall">
+        <addColumn tableName="memory_address">
+            <column name="unit_of_measurement" type="text"/>
+        </addColumn>
+    </changeSet>
 </databaseChangeLog>

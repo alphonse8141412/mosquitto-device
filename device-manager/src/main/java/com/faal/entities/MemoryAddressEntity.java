@@ -66,6 +66,8 @@ public class MemoryAddressEntity {
     private Long samplingRate;
     @Column(name = "realtime_values_to_maintain")
     private Long realtimeValuesToMaintain;
+    @Column(name = "unit_of_measurement")
+    String unitOfMeasurement;
     @ManyToOne()
     @JoinColumn(name = "device_id")
     private DeviceEntity device;
