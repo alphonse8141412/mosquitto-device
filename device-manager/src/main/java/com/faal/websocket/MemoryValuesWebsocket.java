@@ -67,4 +67,19 @@ public class MemoryValuesWebsocket {
             .peek(entry -> entry.setValue(entry.getValue().reversed()))
             .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
+
+    @MessageMapping("/device-current-value")
+    @SendTo("/topic/device-current-value")
+    public Map<String, MemoryValueDto> getDeviceCurrentMemoryRealtimeValues(MemoryValueSocketRequestParams params){
+
+        log.info("requested get current memories {} values", params);
+
+        return Stream.ofNullable(params.getMemoryAddressCodes())
+            .flatMap(Collection::stream)
+            .map(code -> memoryValueService.getRealtimeCurrentValue(code, realtimeMemoryValueFromTopics))
+            .filter(stringMemoryValueDtoMap -> !stringMemoryValueDtoMap.isEmpty())
+            .map(Map::entrySet)
+            .flatMap(Collection::stream)
+            .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+    }
 }

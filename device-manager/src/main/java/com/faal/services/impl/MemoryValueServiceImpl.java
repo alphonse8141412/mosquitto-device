@@ -7,6 +7,7 @@ import com.faal.model.MemoryValueDto;
 import com.faal.model.MemoryValueSocketRequestParams;
 import com.faal.repositories.MemoryValueRepository;
 import com.faal.services.MemoryValueService;
+import com.faal.services.UtilsService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.queue.CircularFifoQueue;
@@ -16,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -104,8 +106,8 @@ public class MemoryValueServiceImpl implements MemoryValueService {
         if (savedQueues == null)
             return null;
 
-        Set<Double> valuesList = new LinkedHashSet<>();
-        Map.Entry<String, Set<Double>> values = Map.entry("values", valuesList);
+        Set<String> valuesList = new LinkedHashSet<>();
+        Map.Entry<String, Set<String>> values = Map.entry("values", valuesList);
 
         Set<LocalDateTime> timesList = new LinkedHashSet<>();
         Map.Entry<String, Set<LocalDateTime>> times = Map.entry("times", timesList);
@@ -121,4 +123,13 @@ public class MemoryValueServiceImpl implements MemoryValueService {
         return Map.ofEntries(values, times);
     }
 
+    @Override
+    public Map<String, MemoryValueDto> getRealtimeCurrentValue(String code, Map<String, CircularFifoQueue<MemoryValueDto>> realtimeMemoryValueFromTopics) {
+        CircularFifoQueue<MemoryValueDto> values = realtimeMemoryValueFromTopics.get(code);
+
+        if (!values.isEmpty()){
+            return Map.of(code, values.get(values.size() -1));
+        }
+        return Map.of();
+    }
 }
