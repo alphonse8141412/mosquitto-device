@@ -16,5 +16,5 @@ import lombok.ToString;
 @ToString
 public class TopicMessage {
 
-    private Double value;
+    private String value;
 }

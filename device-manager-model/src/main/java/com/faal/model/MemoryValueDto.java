@@ -28,6 +28,6 @@ public class MemoryValueDto {
     private Long id;
     private LocalDateTime creationDate;
     private LocalDateTime lastUpdate;
-    private Double value;
+    private String value;
     private MemoryAddressDto memoryAddress;
 }

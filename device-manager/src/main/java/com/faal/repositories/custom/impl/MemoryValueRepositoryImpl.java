@@ -22,13 +22,6 @@ public class MemoryValueRepositoryImpl implements MemoryValueRepositoryCustom {
         BooleanBuilder builder = new BooleanBuilder();
         QMemoryValueEntity qMemoryValueEntity = QMemoryValueEntity.memoryValueEntity;
 
-        if(valueStart != null){
-            builder.and(qMemoryValueEntity.value.eq(valueStart));
-        }
-
-        if(valueEnd != null){
-            builder.and(qMemoryValueEntity.value.eq(valueEnd));
-        }
 
         if(creationDateStart != null){
             builder.and(qMemoryValueEntity.creationDate.goe(creationDateStart));

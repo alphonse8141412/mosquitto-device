@@ -19,6 +19,7 @@ import com.faal.services.MqttService;
 import com.faal.services.SchedulerService;
 import com.faal.services.TopicService;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.queue.CircularFifoQueue;
@@ -49,11 +50,13 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
 
@@ -96,61 +99,71 @@ public class MqttServiceImpl implements MqttService {
 
 
     @Override
-    public void readMessage(Message<Object> message) {
+    public void readMessage(Message<Object> message) throws JsonProcessingException {
         LocalDateTime start = LocalDateTime.now();
         MessageHeaders headers = message.getHeaders();
         String topicName = (String) headers.get(TopicMessageCustomHeaders.TOPIC_NAME.getValue());
-        String memoryCode = (String) headers.get(TopicMessageCustomHeaders.MEMORY_CODE.getValue());
 
         log.info("received message {} from topic {}", message, topicName);
 
-        if(!isValid(topicName, memoryCode)){
+        if(!isValid(topicName)){
             return;
         }
 
-        if (!topicService.existsByName(topicName)){
-            log.error("value {} from not existing topic {}", message.getPayload(), topicName);
-        }else{
+        TopicMessage topicMessage = getPayload(message, topicName);
 
-            TopicMessage topicMessage = getPayload(message, topicName);
-
-            if (topicMessage.getValue() == null){
-                log.info("topic {} value is null", topicName);
-                return;
-            }
-
-            Optional<MemoryAddressDto> optionalMemoryAddress = memoryAddressService.findByCode(memoryCode);
-
-            if (optionalMemoryAddress.isEmpty()){
-                log.error("no memory address found for memory code {} from topic {}", memoryCode, topicName);
-                throw new  NotFoundException("no memory address found for memory code " + memoryCode);
-            }
-
-            MemoryAddressDto memoryAddressDto = optionalMemoryAddress.get();
-
-            MemoryValueDto memoryValue = MemoryValueDto.builder()
-                .creationDate(LocalDateTime.now())
-                .lastUpdate(LocalDateTime.now())
-                .value(topicMessage.getValue())
-                .build();
-
-            MemoryValueDto memoryValueToSaveInMemory = new MemoryValueDto();
-            BeanUtils.copyProperties(memoryValue, memoryValueToSaveInMemory);
-
-            updateRetainedMemoryValues(memoryAddressDto, memoryValueToSaveInMemory);
-
-            memoryValue.setMemoryAddress(memoryAddressDto);
-
-            if (memoryAddressDto.isAutoSave() && isItMomentToSave(memoryAddressDto.getCode())){
-                schedulerService.updateSavingStatus(Constants.DEVICE_VALUE_SAVING.getValue(), memoryAddressDto.getCode(), false);
-
-                memoryValue = memoryValueService.save(memoryValue);
-                log.info("saved memory from topic {}", topicName);
-            }
-
-            TopicDto topicOut = memoryAddressDto.getDevice().getTopicOut();
-            rePublishMessage(topicOut, memoryValue,  memoryCode);
+        if (topicMessage.getValue() == null){
+            log.info("topic {} value not correct", topicName);
+            return;
         }
+
+        AtomicReference<TopicDto> topicOut = new AtomicReference<>();
+
+        objectMapper.readValue(topicMessage.getValue(), new TypeReference<HashMap<String, String>>() {})
+            .entrySet()
+            .stream()
+            .parallel()
+            .filter(entry -> entry.getKey() != null && entry.getValue() != null)
+            .forEach(entry -> {
+                String memoryCode = entry.getKey();
+                String value = entry.getValue();
+
+                Optional<MemoryAddressDto> optionalMemoryAddress = memoryAddressService.findByCode(entry.getKey());
+
+                if (optionalMemoryAddress.isEmpty()){
+                    log.error("no memory address found for memory code {} from topic {}", memoryCode, topicName);
+                    throw new  NotFoundException("no memory address found for memory code " + memoryCode);
+                }
+
+                MemoryAddressDto memoryAddressDto = optionalMemoryAddress.get();
+
+                MemoryValueDto memoryValue = MemoryValueDto.builder()
+                    .memoryAddress(memoryAddressDto)
+                    .creationDate(LocalDateTime.now())
+                    .lastUpdate(LocalDateTime.now())
+                    .value(value)
+                    .build();
+
+                MemoryValueDto memoryValueToSaveInMemory = new MemoryValueDto();
+                BeanUtils.copyProperties(memoryValue, memoryValueToSaveInMemory);
+
+                updateRetainedMemoryValues(memoryAddressDto, memoryValueToSaveInMemory);
+
+                memoryValue.setMemoryAddress(memoryAddressDto);
+
+                if (memoryAddressDto.isAutoSave() && isItMomentToSave(memoryAddressDto.getCode())){
+                    schedulerService.updateSavingStatus(Constants.DEVICE_VALUE_SAVING.getValue(), memoryAddressDto.getCode(), false);
+
+                    memoryValueService.save(memoryValue);
+                    log.info("saved memory from topic {}", topicName);
+                }
+
+                topicOut.set(memoryAddressDto.getDevice().getTopicOut());
+            });
+
+
+        if (topicOut.get() != null)
+            rePublishMessage(topicOut.get(), topicMessage.getValue());
 
         log.info("topic management duration {}", Duration.between(LocalDateTime.now(), start));
     }
@@ -201,9 +214,9 @@ public class MqttServiceImpl implements MqttService {
 
         try{
             if (payload instanceof byte[]){
-                return new ObjectMapper().readValue(new String((byte[]) message.getPayload(), StandardCharsets.UTF_8), TopicMessage.class);
+                return objectMapper.readValue(new String((byte[]) message.getPayload(), StandardCharsets.UTF_8), TopicMessage.class);
             } else if (payload instanceof String) {
-                return new ObjectMapper().readValue(message.getPayload().toString(), TopicMessage.class);
+                return objectMapper.readValue(message.getPayload().toString(), TopicMessage.class);
             }else {
                 log.error(" payload {} not correct from topic {}", payload, topic);
                 throw new  BadRequestException("error converting payload from topic " +topic);
@@ -215,7 +228,7 @@ public class MqttServiceImpl implements MqttService {
         }
     }
 
-    private boolean isValid(String topicName, String memoryCode) {
+    private boolean isValid(String topicName) {
         boolean isValid = true;
 
         if (StringUtils.isEmpty(topicName)){
@@ -223,16 +236,16 @@ public class MqttServiceImpl implements MqttService {
             log.error("no topic name in message header");
         }
 
-        if (memoryCode == null){
+        if (!topicService.existsByName(topicName)) {
+            log.error("no topic {} name in", topicName);
             isValid = false;
-            log.error("no memory code in message header for existing topic {}", topicName);
         }
 
         return isValid;
     }
 
-    public void rePublishMessage(TopicDto topicOut, MemoryValueDto value, String memoryCode) {
-        if(topicOut == null || StringUtils.isEmpty(topicOut.getName())){
+    public void rePublishMessage(TopicDto topicOut, String value) {
+        if(topicOut == null || StringUtils.isEmpty(topicOut.getName()) || StringUtils.isEmpty(value) || topicOut.getName().contains("UNITE_BOUILLON/C1/TEMP")){
             return;
         }
 
@@ -245,27 +258,24 @@ public class MqttServiceImpl implements MqttService {
             }
 
             if (client.isConnected()){
-                client.publish(topicOut.getName(), getMessage(value, topicOut.getName(), memoryCode));
-                log.info("republished to broker {} topic {}, address {} with value {}",topicOut.getBroker().getName(),  topicOut.getName(), value.getMemoryAddress().getName(), value.getValue());
+                client.publish(topicOut.getName(), getMessage(value, topicOut.getName()));
+                log.info("republished to broker {} topic {}, with value {}",topicOut.getBroker().getName(),  topicOut.getName(), value);
             }
         } catch (NoSuchBeanDefinitionException e) {
             log.error("client {} not found", topicOut.getName());
         } catch (MqttException e) {
-            log.error("error republishing to broker {} topic {}, address {} with value {}",topicOut.getBroker().getName(),  topicOut.getName(), value.getMemoryAddress().getName(), value.getValue());
+            log.error("error republishing to broker {} topic {}, with value {}",topicOut.getBroker().getName(),  topicOut.getName(), value);
         }
     }
 
-    private MqttMessage getMessage(MemoryValueDto value, String topiName, String memoryCode) {
+    private MqttMessage getMessage(String value, String topiName) {
         MqttMessage message = new MqttMessage();
 
-        MqttProperties properties = new MqttProperties();
-        List<UserProperty> userProperty = List.of(new UserProperty(TopicMessageCustomHeaders.MEMORY_CODE.getValue(), memoryCode));
-
-        properties.setUserProperties(userProperty);
-        message.setProperties(properties);
-
         try {
-            message.setPayload(objectMapper.writeValueAsString(value).getBytes());
+            message.setPayload(objectMapper.writeValueAsString(TopicMessage.builder()
+                .value(value)
+                .build()
+            ).getBytes());
         } catch (JsonProcessingException e) {
             log.error("error converting message {}, for topic Name {}", value, topiName);
             throw new RuntimeException(e);
@@ -425,7 +435,14 @@ public class MqttServiceImpl implements MqttService {
         messageProducer.setQos(topic.getQos());
 
         IntegrationFlow integrationFlow = IntegrationFlow.from(messageProducer)
-                .handle(m -> readMessage((Message<Object>) m))
+                .handle(m -> {
+                    try {
+                        readMessage((Message<Object>) m);
+                    } catch (JsonProcessingException e) {
+                        log.error("error getting message {}", m);
+                        throw new RuntimeException(e);
+                    }
+                })
                 .get();
 
         flowContext.registration(integrationFlow).autoStartup(true).id(topic.getName()).register();

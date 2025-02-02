@@ -5,7 +5,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.quartz.*;
 import org.springframework.beans.factory.annotation.Autowired;
 
-
 @Slf4j
 @PersistJobDataAfterExecution
 public class Job implements org.quartz.Job {

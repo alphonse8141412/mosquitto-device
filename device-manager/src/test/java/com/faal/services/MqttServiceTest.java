@@ -62,11 +62,12 @@ public class MqttServiceTest {
     private DeviceService deviceService;
     @SpyBean
     private IntegrationFlowContext flowContext;
-
+    @Autowired
+    private ObjectMapper objectMapper;
     private WebApplicationContext applicationContext;
 
     @Test
-    void readMessage_not_existing_topic_on_header(){
+    void readMessage_not_existing_topic_on_header() throws JsonProcessingException {
         byte[] payload = "temp:1234".getBytes();
         Map<String, Object> header = new HashMap<>();
         header.put(TopicMessageCustomHeaders.MEMORY_CODE.getValue(), "12");
@@ -75,36 +76,6 @@ public class MqttServiceTest {
         mqttService.readMessage(message);
 
         verify(topicService, times(0)).existsByName(anyString());
-    }
-
-    @Test
-    void readMessage_no_memoryId_on_header(){
-        byte[] payload = "temp:1234".getBytes();
-
-        Map<String, Object> header = new HashMap<>();
-        header.put(TopicMessageCustomHeaders.TOPIC_NAME.getValue(), "test");
-        Message<Object> message = new MutableMessage<>(payload, header);
-
-        mqttService.readMessage(message);
-
-        verify(topicService, times(0)).existsByName(anyString());
-    }
-
-    @Test
-    void readMessage_not_existing_topic_in_db(){
-        byte[] payload = "temp:1234".getBytes();
-
-        Map<String, Object> header = new HashMap<>();
-        header.put(TopicMessageCustomHeaders.MEMORY_CODE.getValue(), "12");
-        header.put(TopicMessageCustomHeaders.TOPIC_NAME.getValue(), "test");
-        Message<Object> message = new MutableMessage<>(payload, header);
-
-        when(topicService.existsByName("temperature")).thenReturn(false);
-
-        RuntimeException result =  assertThrows(RuntimeException.class, () -> mqttService.readMessage(message));
-
-        assertTrue(result instanceof NotFoundException);
-        assertEquals(result.getMessage(), "no existing topic test");
     }
 
     @Test
@@ -127,27 +98,34 @@ public class MqttServiceTest {
 
     @Test
     void readMessage_no_address_memory_found_from_memory_code() throws JsonProcessingException {
-        byte[] payload = new ObjectMapper().writeValueAsString(TopicMessage.builder().build()).getBytes();
+        Map<String, Object> payloadMap = new HashMap<>();
+        payloadMap.put("code", 12);
+
+        String payload = new ObjectMapper().writeValueAsString(TopicMessage.builder()
+            .value(objectMapper.writeValueAsString(payloadMap))
+            .build());
 
         Map<String, Object> header = new HashMap<>();
         header.put(TopicMessageCustomHeaders.TOPIC_NAME.getValue(), "test");
-        header.put(TopicMessageCustomHeaders.MEMORY_CODE.getValue(), "12");
         Message<Object> message = new MutableMessage<>(payload, header);
 
         when(topicService.existsByName("test")).thenReturn(true);
-        when(memoryAddressService.findByCode("12")).thenReturn(Optional.empty());
+        when(memoryAddressService.findByCode("code")).thenReturn(Optional.empty());
 
         RuntimeException result =  assertThrows(RuntimeException.class, () -> mqttService.readMessage(message));
 
         assertTrue(result instanceof NotFoundException);
-        assertEquals("no memory address found for memory code 12", result.getMessage());
+        assertEquals("no memory address found for memory code code", result.getMessage());
 
     }
 
     @Test
     void readMessage_json_payload_save_value() throws JsonProcessingException, SchedulerException {
+        Map<String, Object> payloadMap = new HashMap<>();
+        payloadMap.put("code", 12);
+
         String payload = new ObjectMapper().writeValueAsString(TopicMessage.builder()
-                .value(2D)
+                .value(objectMapper.writeValueAsString(payloadMap))
             .build());
 
         MemoryAddressDto memoryAddressDto = MemoryAddressDto.builder()
@@ -160,7 +138,6 @@ public class MqttServiceTest {
 
         Map<String, Object> header = new HashMap<>();
         header.put(TopicMessageCustomHeaders.TOPIC_NAME.getValue(), "test");
-        header.put(TopicMessageCustomHeaders.MEMORY_CODE.getValue(), "12");
         Message<Object> message = new MutableMessage<>(payload, header);
 
         MemoryValueDto memoryValue = MemoryValueDto.builder()
@@ -170,48 +147,10 @@ public class MqttServiceTest {
                 .build();
 
         when(topicService.existsByName("test")).thenReturn(true);
-        when(memoryAddressService.findByCode("12")).thenReturn(Optional.of(memoryAddressDto));
+        when(memoryAddressService.findByCode("code")).thenReturn(Optional.of(memoryAddressDto));
         when(memoryValueService.save(any())).thenReturn(memoryValue);
-        doNothing().when(mqttServiceSpy).rePublishMessage(any(), any(), any());
+        doNothing().when(mqttServiceSpy).rePublishMessage(any(), any());
         when(schedulerService.getJobMapValue(eq(Constants.DEVICE_VALUE_SAVING), eq(memoryAddressDto.getCode()), eq(Constants.SAVE))).thenReturn(true);
-        mqttServiceSpy.readMessage(message);
-
-        verify(memoryValueService).save(any(MemoryValueDto.class));
-    }
-
-    @Test
-    void readMessage_save() throws JsonProcessingException, SchedulerException {
-        byte[] payload = new ObjectMapper().writeValueAsString(TopicMessage.builder()
-            .value(2D)
-            .build()).getBytes();
-
-        MemoryAddressDto memoryAddressDto = MemoryAddressDto.builder()
-                .device(DeviceDto.builder()
-                        .topicOut(TopicDto.builder()
-                                .name("name")
-                                .build())
-                        .build())
-                .code("code")
-                .autoSave(true)
-                .build();
-
-        MemoryValueDto memoryValue = MemoryValueDto.builder()
-                .memoryAddress(memoryAddressDto)
-                .creationDate(LocalDateTime.now())
-                .lastUpdate(LocalDateTime.now())
-                .build();
-
-        Map<String, Object> header = new HashMap<>();
-        header.put(TopicMessageCustomHeaders.TOPIC_NAME.getValue(), "test");
-        header.put(TopicMessageCustomHeaders.MEMORY_CODE.getValue(), "12");
-        Message<Object> message = new MutableMessage<>(payload, header);
-
-        when(topicService.existsByName("test")).thenReturn(true);
-        when(memoryAddressService.findByCode("12")).thenReturn(Optional.of(memoryAddressDto));
-        when(memoryValueService.save(any())).thenReturn(memoryValue);
-        doNothing().when(mqttServiceSpy).rePublishMessage(any(), any(), any());
-        when(schedulerService.getJobMapValue(Constants.DEVICE_VALUE_SAVING, memoryAddressDto.getCode(), Constants.SAVE)).thenReturn(true);
-
         mqttServiceSpy.readMessage(message);
 
         verify(memoryValueService).save(any(MemoryValueDto.class));

@@ -62,7 +62,7 @@ public class QuartzServiceImpl implements SchedulerService {
             return;
         }
 
-        scheduler.addJob(jobDetailScheduler(group, jobClass, jobId), true, true);
+
         if(scheduler.getTrigger(triggerKey(jobId, group)) == null){
             scheduler.scheduleJob(cronTriggerScheduler(group, cron, jobClass, jobId));
         }else {
