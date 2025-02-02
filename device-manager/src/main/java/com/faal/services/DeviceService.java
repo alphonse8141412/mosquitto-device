@@ -54,7 +54,7 @@ public interface DeviceService {
 
     Long count();
 
-    List<ProjectionModel> readDevicesAutocomplete();
+    List<ProjectionModel> readDevicesAutocomplete(List<String> names, List<String> codes);
 
     Page<DeviceDto> readDevicesByFilters(String name, String code, LocalDateTime creationDateStart, LocalDateTime creationDateEnd, LocalDateTime lastUpdateStart, LocalDateTime lastUpdateEnd, String ipAddress, String serialAddress, String model, String producer, DeviceStatus status, String location, List<Long> memoryAddress, Long topicIn, Long topicOut, String deviceType, Pageable pageable);
     DeviceDto findByTopicName(String name);

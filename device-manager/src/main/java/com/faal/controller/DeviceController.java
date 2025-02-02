@@ -218,9 +218,12 @@ public class DeviceController {
     @GetMapping(value = "/device/autocomplete", produces = "application/json")
     @ResponseStatus(HttpStatus.OK)
     @F40gdaGatewayApi
-    public List<ProjectionModel> readDeviceAutocomplete(Pageable pageable) {
+    public List<ProjectionModel> readDeviceAutocomplete(
+        @ApiParam(value = "codes")@RequestParam(value = "codes", required = false) List<String> codes,
+        @ApiParam(value = "names")@RequestParam(value = "names", required = false) List<String> names
+        ) {
 
-        return deviceService.readDevicesAutocomplete();
+        return deviceService.readDevicesAutocomplete(names, codes);
     }
 }
 

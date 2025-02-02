@@ -107,8 +107,8 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     @Override
-    public List<ProjectionModel> readDevicesAutocomplete() {
-        return findAll(Pageable.ofSize(Integer.MAX_VALUE)).map(deviceMapper::toAggregationAutoComplete).getContent();
+    public List<ProjectionModel> readDevicesAutocomplete(List<String> names, List<String> codes) {
+        return deviceRepository.readDevicesAutocomplete(names, codes).map(deviceMapper::toDto).map(deviceMapper::toAggregationAutoComplete).getContent();
     }
 
     @Override

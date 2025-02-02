@@ -66,7 +66,7 @@ public class DeviceTypeController {
             log.info("request to create deviceType {}", deviceType);
 
             deviceType = deviceTypeService.save(deviceType);
-        }catch (BadRequestHttpException e){
+        }catch (Exception e){
             log.error("creating deviceType {}, error {}", deviceType, e.getMessage());
             return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
         }

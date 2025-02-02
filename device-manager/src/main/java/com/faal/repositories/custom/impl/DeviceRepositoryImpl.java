@@ -91,4 +91,21 @@ public class DeviceRepositoryImpl implements DeviceRepositoryCustom {
         _BuildPageableJpaQuery<DeviceEntity> buildPageableJpaQuery = new _BuildPageableJpaQuery<>();
         return buildPageableJpaQuery.builder(entityManager, builder, qDeviceEntity, pageable);
     }
+
+    @Override
+    public Page<DeviceEntity> readDevicesAutocomplete(List<String> names, List<String> codes) {
+        BooleanBuilder builder = new BooleanBuilder();
+        QDeviceEntity qDeviceEntity = QDeviceEntity.deviceEntity;
+
+        if(names != null && !names.isEmpty()){
+            builder.and(qDeviceEntity.name.in(names));
+        }
+
+        if(codes != null && !codes.isEmpty()){
+            builder.and(qDeviceEntity.code.in(codes));
+        }
+
+        _BuildPageableJpaQuery<DeviceEntity> buildPageableJpaQuery = new _BuildPageableJpaQuery<>();
+        return buildPageableJpaQuery.builder(entityManager, builder, qDeviceEntity, Pageable.ofSize(Integer.MAX_VALUE));
+    }
 }
