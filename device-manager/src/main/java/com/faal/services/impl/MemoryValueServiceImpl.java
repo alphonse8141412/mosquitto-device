@@ -127,7 +127,7 @@ public class MemoryValueServiceImpl implements MemoryValueService {
     public Map<String, MemoryValueDto> getRealtimeCurrentValue(String code, Map<String, CircularFifoQueue<MemoryValueDto>> realtimeMemoryValueFromTopics) {
         CircularFifoQueue<MemoryValueDto> values = realtimeMemoryValueFromTopics.get(code);
 
-        if (!values.isEmpty()){
+        if (values != null && !values.isEmpty()){
             return Map.of(code, values.get(values.size() -1));
         }
         return Map.of();
