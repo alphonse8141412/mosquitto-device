@@ -54,3 +54,5 @@ public class MemoryValueEntity {
     @JoinColumn(name = "memory_address_id")
     private MemoryAddressEntity memoryAddress;
 }
+
+

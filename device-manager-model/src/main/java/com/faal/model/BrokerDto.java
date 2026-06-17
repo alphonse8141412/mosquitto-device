@@ -35,4 +35,7 @@ public class BrokerDto {
     private String address;
     private Status status;
     private List<TopicDto> topics;
+    // Optional per-broker MQTT credentials
+    private String username;
+    private String password;
 }

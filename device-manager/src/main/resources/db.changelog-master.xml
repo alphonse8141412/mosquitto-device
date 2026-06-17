@@ -17,4 +17,5 @@
     <include file="db/changelog/202406140814_added_entity_memory_value.xml" />
     <include file="db/changelog/202406140815_added_entity_topic.xml" />
     <include file="db/changelog/sql/init_db.sql"/>
+    <include file="db/changelog/2026-04-07-add-broker-credentials.xml" />
 </databaseChangeLog>

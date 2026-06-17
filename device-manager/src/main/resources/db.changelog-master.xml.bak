@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd
+    http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd">
+
+
+    <include file="db/changelog/quartz-init.xml" />
+    <include file="db/changelog/quartz-reset.xml" />
+    <include file="db/changelog/db.changelog-0.0.1.xml" />
+    <include file="db/changelog/202406140810_added_entity_broker.xml" />
+    <include file="db/changelog/202406140811_added_entity_device.xml" />
+    <include file="db/changelog/202406140812_added_entity_device_type.xml" />
+    <include file="db/changelog/202406140813_added_entity_memory_address.xml" />
+    <include file="db/changelog/202406140814_added_entity_memory_value.xml" />
+    <include file="db/changelog/202406140815_added_entity_topic.xml" />
+    <include file="db/changelog/sql/init_db.sql"/>
+    <include file="db/changelog/2026-04-07-add-broker-credentials.xml" />
+    <include file="db/changelog/2026-04-07-add-broker-credentials.xml" />
+</databaseChangeLog>

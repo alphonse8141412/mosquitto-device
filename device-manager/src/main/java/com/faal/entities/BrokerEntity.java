@@ -55,6 +55,10 @@ public class BrokerEntity {
     private String description;
     @Column(name = "address")
     private String address;
+    @Column(name = "username")
+    private String username;
+    @Column(name = "password")
+    private String password;
     @Enumerated(EnumType.STRING)
     @Column(name = "status")
     private Status status;

@@ -46,6 +46,7 @@ public class DeviceServiceImpl implements DeviceService {
     public DeviceDto save(DeviceDto deviceDTO) {
         log.info("Request to save Device : {}", deviceDTO);
 
+
         if (StringUtils.isEmpty(deviceDTO.getCode())){
             deviceDTO.setCode(""+Calendar.getInstance().getTimeInMillis());
         }
@@ -127,6 +128,8 @@ public class DeviceServiceImpl implements DeviceService {
             if (topicDto.getBroker() == null){
                 brokerDto = brokerService.findByTopics(List.of(topicDto.getName())).getFirst();
             }
+
+
 
             if (brokerDto != null){
                 mqttService.updateInAndOutGoingClient(topicDto, brokerDto.getAddress());

@@ -28,7 +28,8 @@ spring:
   datasource:
     type: org.apache.tomcat.jdbc.pool.DataSource
     username: f40gda
-    password: f40gda
+    # Updated password to match local DB credentials (was incorrect)
+    password: Xdsu3cvXtczNRmVD
     driver-class-name: org.postgresql.Driver
     testWhileIdle: true
     validationQuery: SELECT 1
