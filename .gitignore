@@ -34,3 +34,6 @@ settings-security.xml
 maven.env
 .DS_Store
 /.lck
+# Logs trop lourds pour GitHub
+logs/
+*.log
